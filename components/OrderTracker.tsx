@@ -67,7 +67,7 @@ const OrderTracker: React.FC<OrderTrackerProps> = ({ status, prFor }) => {
                 {isCompleted ? <CheckCircle2 size={14} /> : step.icon}
               </div>
               <span 
-                className={`absolute -bottom-5 text-[7px] md:text-[8px] font-black whitespace-nowrap uppercase tracking-tighter ${
+                className={`absolute -bottom-5 text-[7px] md:text-[10px] font-extrabold whitespace-nowrap uppercase tracking-tighter ${
                   isCurrent ? 'maroon-text dark:text-gold-text' : 'text-stone-300 dark:text-stone-600'
                 }`}
               >

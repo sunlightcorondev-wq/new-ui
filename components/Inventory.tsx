@@ -47,6 +47,7 @@ import {
 } from '../services/deptInventory';
 import { recordStockInDb, recordStockOutDb, addWarehouseItem, updateWarehouseItem, deleteWarehouseItem, getWarehouseTransactions } from '../services/database';
 import { DEPARTMENTS } from '../constants';
+import { PageHeader } from '../src/components/PageHeader';
 
 interface InventoryProps {
   inventory: InventoryItem[];
@@ -915,60 +916,56 @@ const Inventory: React.FC<InventoryProps> = ({
   const monthFull = MONTH_FULL_NAMES[selectedMonth];
 
   return (
-    <div className="space-y-4 max-w-[1440px] mx-auto pb-12 font-sans">
-      {/* Top Header Card: Mode & Department Selector */}
-      <div className="bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 rounded-2xl p-4 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#091e3a] text-white flex items-center justify-center font-black shadow-xs">
-              {activeInventoryType === 'warehouse' ? <Package size={20} /> : <FileSpreadsheet size={20} />}
-            </div>
-            <div>
-              <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">
-                {activeInventoryType === 'warehouse' ? 'MAIN WAREHOUSE' : `${selectedDept} DEPARTMENT`} Stock Matrix
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Department Selector - Admin Only */}
+    <div className="view-shell space-y-4 font-sans">
+      <PageHeader
+        eyebrow={activeInventoryType === 'warehouse' ? 'Warehouse · Stock control' : `${selectedDept} · Stock control`}
+        title={activeInventoryType === 'warehouse' ? 'Main Warehouse' : `${selectedDept} Inventory`}
+        description={
+          activeInventoryType === 'warehouse'
+            ? 'Batch-level stock, expiry tracking and transfer history for the main warehouse.'
+            : 'On-hand quantities, PAR levels and movement ledger for this department.'
+        }
+        actions={
+          <>
             {isAdmin && (
               <div className="relative">
                 <select
                   value={selectedDept}
+                  aria-label="Department"
                   onChange={(e) => setSelectedDept(e.target.value as Department)}
-                  className="bg-slate-50 dark:bg-stone-950 border border-slate-300 dark:border-stone-700 text-slate-900 dark:text-stone-100 font-bold text-xs rounded-xl px-3 py-2 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer shadow-xs"
+                  className="h-9 cursor-pointer appearance-none rounded-lg border border-stone-200 bg-white pl-3 pr-8 text-[11px] font-medium text-stone-700 outline-none transition-colors focus:border-amber-400 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-stone-300"
                 >
                   {availableDepartments.map(dept => (
                     <option key={dept} value={dept}>
-                      {dept} {dept === defaultDept ? '★ (Your Department)' : ''}
+                      {dept}{dept === defaultDept ? ' (you)' : ''}
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+                <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400" />
               </div>
             )}
 
-            {/* Mode Toggle: Department vs Warehouse - Restricted to Admin/Purchasing only */}
             {isAdmin && (
-              <div className="flex items-center bg-slate-100 dark:bg-stone-950 p-1 rounded-xl border border-slate-300 dark:border-stone-700 shadow-sm">
+              <div className="flex items-center gap-0.5 rounded-lg bg-stone-100 p-0.5 dark:bg-white/[0.05]" role="group" aria-label="Inventory scope">
                 <button
                   onClick={() => setActiveInventoryType('department')}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                  aria-pressed={activeInventoryType === 'department'}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                     activeInventoryType === 'department'
-                      ? 'bg-white dark:bg-stone-800 text-[#091e3a] dark:text-white shadow-xs'
-                      : 'text-slate-500 hover:text-slate-700 dark:hover:text-stone-300'
+                      ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
+                      : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'
                   }`}
                 >
                   <Building size={12} />
-                  Dept
+                  Department
                 </button>
                 <button
                   onClick={() => setActiveInventoryType('warehouse')}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                  aria-pressed={activeInventoryType === 'warehouse'}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                     activeInventoryType === 'warehouse'
-                      ? 'bg-white dark:bg-stone-800 text-[#091e3a] dark:text-white shadow-xs'
-                      : 'text-slate-500 hover:text-slate-700 dark:hover:text-stone-300'
+                      ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
+                      : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'
                   }`}
                 >
                   <Package size={12} />
@@ -979,24 +976,26 @@ const Inventory: React.FC<InventoryProps> = ({
 
             <button
               onClick={loadDeptData}
-              title="Refresh Ledger Data"
-              className="p-2 bg-slate-100 dark:bg-stone-800 hover:bg-slate-200 dark:hover:bg-stone-700 text-slate-700 dark:text-stone-300 rounded-xl border border-slate-300 dark:border-stone-700 transition-colors"
+              title="Refresh ledger data"
+              aria-label="Refresh ledger data"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 transition-colors hover:text-stone-900 dark:border-white/[0.08] dark:bg-transparent dark:text-stone-400 dark:hover:text-white"
             >
-              <RefreshCw size={15} className={isLoading ? 'animate-spin' : ''} />
+              <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
             </button>
 
             <button
               onClick={() => setIsAddItemOpen(true)}
-              className="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 shadow-xs"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-maroon-bg px-3.5 text-[11px] font-semibold text-[#f2dd9b] transition-colors hover:bg-[#5d0606] active:scale-[0.98]"
             >
-              <Plus size={14} /> Add Item
+              <Plus size={13} />
+              Add item
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* TOP MONTH BAR (01 Jan, 02 Feb, ..., 11 Nov (1), 12 Dec) */}
-      <div className="bg-slate-50/80 dark:bg-stone-900/80 backdrop-blur-md border border-slate-200 dark:border-stone-800 rounded-2xl p-1.5 shadow-xs overflow-x-auto scrollbar-none">
+      <div className="overflow-x-auto rounded-xl border border-stone-200/80 bg-white p-1.5 dark:border-white/[0.07] dark:bg-stone-900/70 no-scrollbar">
         <div className="flex items-center gap-1 min-w-[760px] justify-between">
           {MONTH_NAMES.map((m, idx) => {
             const count = monthTransactionCounts[idx] || 0;
@@ -1009,13 +1008,13 @@ const Inventory: React.FC<InventoryProps> = ({
                 onClick={() => setSelectedMonth(idx)}
                 className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   isSelected
-                    ? 'bg-white dark:bg-stone-800 text-slate-900 dark:text-white shadow-xs border border-slate-200 dark:border-stone-700 font-bold'
-                    : 'text-slate-500 dark:text-stone-400 hover:text-slate-900 dark:hover:text-stone-200 hover:bg-white/50 dark:hover:bg-stone-800/50'
+                    ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-white shadow-xs border border-stone-200 dark:border-stone-700 font-bold'
+                    : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-white/85 dark:hover:bg-stone-800/50'
                 }`}
               >
                 <span>{numStr} {m}</span>
                 {count > 0 && (
-                  <span className={`text-[11px] ${isSelected ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-slate-400'}`}>
+                  <span className={`text-[11px] ${isSelected ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-stone-400'}`}>
                     ({count})
                   </span>
                 )}
@@ -1027,18 +1026,18 @@ const Inventory: React.FC<InventoryProps> = ({
 
       {/* Search Input - Full Width */}
       <div className="relative w-full mb-4">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" size={16} />
         <input
           type="text"
           placeholder={`Search ${monthShort} items, batches...`}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-3 bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 rounded-xl text-xs font-medium text-slate-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm"
+          className="w-full pl-10 pr-4 py-3 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl text-xs font-medium text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm"
         />
         {searchQuery && (
           <button
             onClick={() => setSearchQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
           >
             <X size={14} />
           </button>
@@ -1048,13 +1047,13 @@ const Inventory: React.FC<InventoryProps> = ({
       {/* SUB-HEADER CONTROLS BAR */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         {/* Left Toggle Tabs: FEFO Batch Summary vs Day-by-Day Stock In / Out */}
-        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-stone-900 p-1 rounded-xl border border-slate-200 dark:border-stone-800 self-start">
+        <div className="flex items-center gap-1.5 bg-stone-100 dark:bg-stone-900 p-1 rounded-xl border border-stone-200 dark:border-stone-800 self-start">
           <button
             onClick={() => setSubTab('fefo')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
               subTab === 'fefo'
-                ? 'bg-white dark:bg-stone-800 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-600 dark:text-stone-400 hover:text-slate-900 dark:hover:text-stone-200'
+                ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-white shadow-xs'
+                : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
             }`}
           >
             FEFO Batch Summary
@@ -1064,7 +1063,7 @@ const Inventory: React.FC<InventoryProps> = ({
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
               subTab === 'ledger'
                 ? 'bg-[#0f172a] text-white shadow-xs'
-                : 'text-slate-600 dark:text-stone-400 hover:text-slate-900 dark:hover:text-stone-200'
+                : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
             }`}
           >
             <Calendar size={14} />
@@ -1074,8 +1073,8 @@ const Inventory: React.FC<InventoryProps> = ({
             onClick={() => setSubTab('catalog')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
               subTab === 'catalog'
-                ? 'bg-white dark:bg-stone-800 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-600 dark:text-stone-400 hover:text-slate-900 dark:hover:text-stone-200'
+                ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-white shadow-xs'
+                : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
             }`}
           >
             Catalog View
@@ -1098,16 +1097,16 @@ const Inventory: React.FC<InventoryProps> = ({
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 transition-all shadow-xs ${
               fefoSortActive
                 ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
-                : 'border-slate-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-slate-600 dark:text-stone-300 hover:bg-slate-50'
+                : 'border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-50'
             }`}
           >
-            <ArrowUpDown size={14} className={fefoSortActive ? 'text-emerald-600' : 'text-slate-400'} />
+            <ArrowUpDown size={14} className={fefoSortActive ? 'text-emerald-600' : 'text-stone-400'} />
             FEFO Priority Sort: {fefoSortActive ? 'ON' : 'OFF'}
           </button>
 
           <button
             onClick={handleExportCsv}
-            className="px-3.5 py-1.5 bg-white dark:bg-stone-800 hover:bg-slate-50 dark:hover:bg-stone-700 text-slate-700 dark:text-stone-200 border border-slate-300 dark:border-stone-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs"
+            className="px-3.5 py-1.5 bg-white dark:bg-stone-800 hover:bg-stone-50 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 border border-stone-300 dark:border-stone-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs"
           >
             <Download size={14} />
             Export {monthShort} + 31-Day CSV
@@ -1123,7 +1122,7 @@ const Inventory: React.FC<InventoryProps> = ({
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeDecade === '1-10'
                 ? 'bg-[#047857] text-white shadow-xs'
-                : 'text-slate-700 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800'
+                : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800'
             }`}
           >
             Days 01–10 {decadeTxCounts.d1 > 0 ? `(${decadeTxCounts.d1})` : ''}
@@ -1133,7 +1132,7 @@ const Inventory: React.FC<InventoryProps> = ({
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeDecade === '11-20'
                 ? 'bg-[#047857] text-white shadow-xs'
-                : 'text-slate-700 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800'
+                : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800'
             }`}
           >
             Days 11–20 {decadeTxCounts.d2 > 0 ? `(${decadeTxCounts.d2})` : ''}
@@ -1143,7 +1142,7 @@ const Inventory: React.FC<InventoryProps> = ({
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeDecade === '21-30'
                 ? 'bg-[#047857] text-white shadow-xs'
-                : 'text-slate-700 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800'
+                : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800'
             }`}
           >
             Days 21–{daysInCurrentMonth} {decadeTxCounts.d3 > 0 ? `(${decadeTxCounts.d3})` : ''}
@@ -1152,8 +1151,8 @@ const Inventory: React.FC<InventoryProps> = ({
             onClick={() => setActiveDecade('all')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeDecade === 'all'
-                ? 'bg-[#091e3a] text-white shadow-xs'
-                : 'text-slate-700 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 border border-slate-200 dark:border-stone-800'
+                ? 'bg-maroon-bg text-white shadow-xs'
+                : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800'
             }`}
           >
             All Days (1–{daysInCurrentMonth}) {decadeTxCounts.all > 0 ? `(${decadeTxCounts.all})` : ''}
@@ -1163,43 +1162,43 @@ const Inventory: React.FC<InventoryProps> = ({
 
       {/* VIEW: DAY-BY-DAY STOCK IN / OUT MATRIX SHEET */}
       {subTab === 'ledger' && (
-        <div className="bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 rounded-2xl shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-xs overflow-hidden">
           <div className="overflow-x-auto scrollbar-thin">
             <table className={`w-full text-left border-collapse table-fixed ${activeDecade === 'all' ? 'min-w-[1850px]' : ''}`}>
               <thead>
                 {/* Tier 1 Header: 3 Major Blocks */}
-                <tr className="border-b border-slate-200 dark:border-stone-800">
-                  <th colSpan={2} className={`bg-[#091e3a] text-white text-[10px] font-black uppercase tracking-wider py-1.5 px-2 text-left border-r border-slate-700 ${activeDecade === 'all' ? 'w-[280px]' : 'w-[31%]'}`}>
+                <tr className="border-b border-stone-200 dark:border-stone-800">
+                  <th colSpan={2} className={`bg-maroon-bg text-white text-[11px] font-semibold uppercase tracking-[0.08em] py-1.5 px-2 text-left border-r border-stone-700 ${activeDecade === 'all' ? 'w-[280px]' : 'w-[31%]'}`}>
                     1. ITEM & OPENING STOCK
                   </th>
-                  <th colSpan={decadeDays.length} className={`bg-[#064e3b] text-white text-[10px] font-black uppercase tracking-wider py-1.5 px-1 text-center border-r border-slate-700 ${activeDecade === 'all' ? '' : 'w-[44%]'}`}>
+                  <th colSpan={decadeDays.length} className={`bg-[#064e3b] text-white text-[11px] font-semibold uppercase tracking-[0.08em] py-1.5 px-1 text-center border-r border-stone-700 ${activeDecade === 'all' ? '' : 'w-[44%]'}`}>
                     2. DAILY STOCK IN (+) & OUT (-) LEDGER ({monthShort.toUpperCase()} DAYS {activeDecade === 'all' ? `01-${daysInCurrentMonth}` : activeDecade === '1-10' ? '01-10' : activeDecade === '11-20' ? '11-20' : `21-${daysInCurrentMonth}`})
                   </th>
-                  <th colSpan={3} className={`bg-[#091e3a] text-white text-[10px] font-black uppercase tracking-wider py-1.5 px-2 text-center ${activeDecade === 'all' ? 'w-[245px]' : 'w-[25%]'}`}>
+                  <th colSpan={3} className={`bg-maroon-bg text-white text-[11px] font-semibold uppercase tracking-[0.08em] py-1.5 px-2 text-center ${activeDecade === 'all' ? 'w-[245px]' : 'w-[25%]'}`}>
                     3. MONTHLY RECONCILIATION
                   </th>
                 </tr>
 
                 {/* Tier 2 Header: Individual Columns */}
-                <tr className="bg-slate-50 dark:bg-stone-950 border-b border-slate-200 dark:border-stone-800 text-[10px] font-bold text-slate-700 dark:text-stone-300">
-                  <th className={`py-1.5 px-2 border-r border-slate-200 dark:border-stone-800 truncate ${activeDecade === 'all' ? 'w-[220px]' : 'w-[25%]'}`} title="Item Name & FEFO Batch">
+                <tr className="bg-stone-50 dark:bg-stone-950 border-b border-stone-200 dark:border-stone-800 text-[10px] font-bold text-stone-700 dark:text-stone-300">
+                  <th className={`py-1.5 px-2 border-r border-stone-200 dark:border-stone-800 truncate ${activeDecade === 'all' ? 'w-[220px]' : 'w-[25%]'}`} title="Item Name & FEFO Batch">
                     Item Name & FEFO Batch
                   </th>
-                  <th className={`py-1.5 px-1 text-center border-r border-slate-200 dark:border-stone-800 truncate ${activeDecade === 'all' ? 'w-[60px]' : 'w-[6%]'}`} title="Opening Stock">
+                  <th className={`py-1.5 px-1 text-center border-r border-stone-200 dark:border-stone-800 truncate ${activeDecade === 'all' ? 'w-[60px]' : 'w-[6%]'}`} title="Opening Stock">
                     Open
                   </th>
                   {/* Daily Columns */}
                   {decadeDays.map(day => (
-                    <th key={day} className={`py-1.5 px-0.5 text-center border-r border-slate-200 dark:border-stone-800 truncate ${activeDecade === 'all' ? 'w-[44px]' : 'w-[4.4%]'}`} title={`${monthShort} ${String(day).padStart(2, '0')} (+In / -Out)`}>
-                      <div className="font-bold text-slate-800 dark:text-stone-200 text-[10px]">
+                    <th key={day} className={`py-1.5 px-0.5 text-center border-r border-stone-200 dark:border-stone-800 truncate ${activeDecade === 'all' ? 'w-[44px]' : 'w-[4.4%]'}`} title={`${monthShort} ${String(day).padStart(2, '0')} (+In / -Out)`}>
+                      <div className="font-bold text-stone-800 dark:text-stone-200 text-[10px]">
                         {activeDecade === 'all' ? String(day).padStart(2, '0') : `${monthShort} ${String(day).padStart(2, '0')}`}
                       </div>
                     </th>
                   ))}
-                  <th className={`py-1.5 px-1 text-center border-r border-slate-200 dark:border-stone-800 truncate ${activeDecade === 'all' ? 'w-[95px]' : 'w-[10%]'}`} title={`Full Month (Days 1–${daysInCurrentMonth}) In / Out`}>
+                  <th className={`py-1.5 px-1 text-center border-r border-stone-200 dark:border-stone-800 truncate ${activeDecade === 'all' ? 'w-[95px]' : 'w-[10%]'}`} title={`Full Month (Days 1–${daysInCurrentMonth}) In / Out`}>
                     Month (1–{daysInCurrentMonth})
                   </th>
-                  <th className={`py-1.5 px-1 text-center border-r border-slate-200 dark:border-stone-800 truncate ${activeDecade === 'all' ? 'w-[65px]' : 'w-[6%]'}`} title="Closing Stock">
+                  <th className={`py-1.5 px-1 text-center border-r border-stone-200 dark:border-stone-800 truncate ${activeDecade === 'all' ? 'w-[65px]' : 'w-[6%]'}`} title="Closing Stock">
                     Close
                   </th>
                   <th className={`py-1.5 px-1 text-center truncate ${activeDecade === 'all' ? 'w-[85px]' : 'w-[9%]'}`} title="Daily Ledger">
@@ -1208,7 +1207,7 @@ const Inventory: React.FC<InventoryProps> = ({
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100 dark:divide-stone-800 text-xs">
+              <tbody className="divide-y divide-stone-100 dark:divide-stone-800 text-xs">
                 {paginatedLedgerItems.map(item => {
                   let visibleIn = 0;
                   let visibleOut = 0;
@@ -1224,13 +1223,13 @@ const Inventory: React.FC<InventoryProps> = ({
                   const hasHiddenOtherDays = activeDecade !== 'all' && (otherIn > 0 || otherOut > 0);
 
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-stone-800/40 transition-colors">
+                    <tr key={item.id} className="hover:bg-stone-50/70 dark:hover:bg-stone-800/40 transition-colors">
                       {/* Item Details & Lot */}
-                      <td className="py-2 px-2 border-r border-slate-200 dark:border-stone-800 overflow-hidden">
-                        <div className="font-bold text-slate-900 dark:text-stone-100 text-xs truncate" title={item.name}>
+                      <td className="py-2 px-2 border-r border-stone-200 dark:border-stone-800 overflow-hidden">
+                        <div className="font-bold text-stone-900 dark:text-stone-100 text-xs truncate" title={item.name}>
                           {item.name}
                         </div>
-                        <div className="text-[10px] font-mono text-slate-500 dark:text-stone-400 mt-0.5 flex items-center gap-1 truncate">
+                        <div className="text-[10px] font-mono text-stone-500 dark:text-stone-400 mt-0.5 flex items-center gap-1 truncate">
                           <span className="truncate">{item.lotNumber || `LOT-${(activeInventoryType === 'warehouse' ? 'WH' : selectedDept.substring(0, 3)).toUpperCase()}-2609X`}</span>
                           <span>•</span>
                           <span className="whitespace-nowrap">{item.expiryDate ? `Exp ${item.expiryDate}` : 'No Expiry'}</span>
@@ -1238,7 +1237,7 @@ const Inventory: React.FC<InventoryProps> = ({
                       </td>
 
                       {/* Opening Stock */}
-                      <td className="py-2 px-1 text-center font-semibold text-slate-700 dark:text-stone-300 border-r border-slate-200 dark:border-stone-800 text-xs">
+                      <td className="py-2 px-1 text-center font-semibold text-stone-700 dark:text-stone-300 border-r border-stone-200 dark:border-stone-800 text-xs">
                         {item.openStock}
                       </td>
 
@@ -1253,10 +1252,10 @@ const Inventory: React.FC<InventoryProps> = ({
                             key={day}
                             onClick={() => openDayLogModal(item, hasOut && !hasIn ? 'OUT' : 'IN', day)}
                             title={`Click to log In/Out for ${item.name} on ${monthShort} ${day}`}
-                            className="py-2 px-0.5 text-center border-r border-slate-200 dark:border-stone-800 cursor-pointer hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-colors"
+                            className="py-2 px-0.5 text-center border-r border-stone-200 dark:border-stone-800 cursor-pointer hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-colors"
                           >
                             {!hasIn && !hasOut ? (
-                              <span className="text-slate-300 dark:text-stone-600 font-bold select-none text-[11px]">—</span>
+                              <span className="text-stone-300 dark:text-stone-600 font-bold select-none text-[11px]">—</span>
                             ) : hasIn && !hasOut ? (
                               <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[10px] whitespace-nowrap">
                                 +{m.in}
@@ -1268,7 +1267,7 @@ const Inventory: React.FC<InventoryProps> = ({
                             ) : (
                               <span className="text-[10px] font-bold whitespace-nowrap">
                                 <span className="text-emerald-600">+{m.in}</span>
-                                <span className="text-slate-300 mx-0.5">/</span>
+                                <span className="text-stone-300 mx-0.5">/</span>
                                 <span className="text-amber-700">-{m.out}</span>
                               </span>
                             )}
@@ -1277,12 +1276,12 @@ const Inventory: React.FC<InventoryProps> = ({
                       })}
 
                       {/* Month In / Out Aggregated */}
-                      <td className="py-2 px-1 text-center border-r border-slate-200 dark:border-stone-800 whitespace-nowrap text-[10px]">
+                      <td className="py-2 px-1 text-center border-r border-stone-200 dark:border-stone-800 whitespace-nowrap text-[10px]">
                         <div>
                           <span className="font-bold text-emerald-600 dark:text-emerald-400">
                             +{item.monthIn}
                           </span>
-                          <span className="text-slate-400 mx-0.5">/</span>
+                          <span className="text-stone-400 mx-0.5">/</span>
                           <span className="font-bold text-amber-700 dark:text-amber-500">
                             -{item.monthOut}
                           </span>
@@ -1292,7 +1291,7 @@ const Inventory: React.FC<InventoryProps> = ({
                             type="button"
                             onClick={() => setActiveDecade('all')}
                             title="Includes movements on other days of this month — click to show all days"
-                            className="text-[9px] text-slate-400 hover:text-emerald-600 dark:text-stone-500 dark:hover:text-emerald-400 underline decoration-dotted cursor-pointer"
+                            className="text-[10px] text-stone-400 hover:text-emerald-600 dark:text-stone-500 dark:hover:text-emerald-400 underline decoration-dotted cursor-pointer"
                           >
                             Other days: {otherIn > 0 ? `+${otherIn}` : ''}{otherIn > 0 && otherOut > 0 ? '/' : ''}{otherOut > 0 ? `-${otherOut}` : ''}
                           </button>
@@ -1300,7 +1299,7 @@ const Inventory: React.FC<InventoryProps> = ({
                       </td>
 
                       {/* Close Balance */}
-                      <td className="py-2 px-1 text-center font-black text-slate-900 dark:text-white border-r border-slate-200 dark:border-stone-800 text-xs">
+                      <td className="py-2 px-1 text-center font-extrabold text-stone-900 dark:text-white border-r border-stone-200 dark:border-stone-800 text-xs">
                         {item.closeStock}
                       </td>
 
@@ -1322,11 +1321,11 @@ const Inventory: React.FC<InventoryProps> = ({
 
               {/* SHEET TOTALS FOOTER ROW */}
               <tfoot>
-                <tr className="bg-slate-50 dark:bg-stone-950 border-t-2 border-slate-300 dark:border-stone-700 text-xs font-bold">
-                  <td className="py-2 px-2 font-black text-slate-900 dark:text-white border-r border-slate-200 dark:border-stone-800 text-[11px] truncate">
+                <tr className="bg-stone-50 dark:bg-stone-950 border-t-2 border-stone-300 dark:border-stone-700 text-xs font-bold">
+                  <td className="py-2 px-2 font-extrabold text-stone-900 dark:text-white border-r border-stone-200 dark:border-stone-800 text-[11px] truncate">
                     Sheet Totals ({itemsWithLedgerData.length})
                   </td>
-                  <td className="py-2 px-1 text-center font-black text-slate-900 dark:text-white border-r border-slate-200 dark:border-stone-800 text-xs">
+                  <td className="py-2 px-1 text-center font-extrabold text-stone-900 dark:text-white border-r border-stone-200 dark:border-stone-800 text-xs">
                     {sheetTotals.totalOpen}
                   </td>
                   {decadeDays.map(day => {
@@ -1335,30 +1334,30 @@ const Inventory: React.FC<InventoryProps> = ({
                     const hasOut = dt.out > 0;
 
                     return (
-                      <td key={day} className="py-2 px-0.5 text-center font-bold border-r border-slate-200 dark:border-stone-800 text-[10px]">
+                      <td key={day} className="py-2 px-0.5 text-center font-bold border-r border-stone-200 dark:border-stone-800 text-[10px]">
                         {!hasIn && !hasOut ? (
-                          <span className="text-slate-400 dark:text-stone-500">0</span>
+                          <span className="text-stone-400 dark:text-stone-500">0</span>
                         ) : (
                           <span className="whitespace-nowrap">
                             <span className="text-emerald-600 dark:text-emerald-400">+{dt.in}</span>
-                            <span className="text-slate-400 mx-0.5">/</span>
+                            <span className="text-stone-400 mx-0.5">/</span>
                             <span className="text-amber-700 dark:text-amber-500">-{dt.out}</span>
                           </span>
                         )}
                       </td>
                     );
                   })}
-                  <td className="py-2 px-1 text-center font-black border-r border-slate-200 dark:border-stone-800 whitespace-nowrap text-[10px]">
+                  <td className="py-2 px-1 text-center font-extrabold border-r border-stone-200 dark:border-stone-800 whitespace-nowrap text-[10px]">
                     <div>
                       <span className="text-emerald-600 dark:text-emerald-400">+{sheetTotals.totalMonthIn}</span>
-                      <span className="text-slate-400 mx-0.5">/</span>
+                      <span className="text-stone-400 mx-0.5">/</span>
                       <span className="text-amber-700 dark:text-amber-500">-{sheetTotals.totalMonthOut}</span>
                     </div>
                   </td>
-                  <td className="py-2 px-1 text-center font-black text-slate-900 dark:text-white border-r border-slate-200 dark:border-stone-800 text-xs">
+                  <td className="py-2 px-1 text-center font-extrabold text-stone-900 dark:text-white border-r border-stone-200 dark:border-stone-800 text-xs">
                     {sheetTotals.totalClose}
                   </td>
-                  <td className="py-2 px-1 text-center text-[9px] text-slate-400 dark:text-stone-500 font-medium truncate" title="Synced with 31-Day Sheet">
+                  <td className="py-2 px-1 text-center text-[10px] text-stone-400 dark:text-stone-500 font-medium truncate" title="Synced with 31-Day Sheet">
                     Synced
                   </td>
                 </tr>
@@ -1368,27 +1367,27 @@ const Inventory: React.FC<InventoryProps> = ({
 
           {/* Tablet & Low-Spec Ledger Pagination Controls */}
           {totalLedgerPages > 1 && (
-            <div className="px-4 py-2 bg-slate-50 dark:bg-stone-950 border-t border-slate-200 dark:border-stone-800 flex items-center justify-between flex-wrap gap-2 text-xs">
-              <span className="text-[11px] font-bold text-slate-600 dark:text-stone-400">
-                Showing items <span className="font-black text-slate-900 dark:text-stone-100">{(ledgerPage - 1) * ledgerPageSize + 1}–{Math.min(ledgerPage * ledgerPageSize, itemsWithLedgerData.length)}</span> of <span className="font-black">{itemsWithLedgerData.length}</span>
+            <div className="px-4 py-2 bg-stone-50 dark:bg-stone-950 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between flex-wrap gap-2 text-xs">
+              <span className="text-[11px] font-bold text-stone-600 dark:text-stone-400">
+                Showing items <span className="font-extrabold text-stone-900 dark:text-stone-100">{(ledgerPage - 1) * ledgerPageSize + 1}–{Math.min(ledgerPage * ledgerPageSize, itemsWithLedgerData.length)}</span> of <span className="font-extrabold">{itemsWithLedgerData.length}</span>
               </span>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={ledgerPage === 1}
                   onClick={() => setLedgerPage(p => Math.max(1, p - 1))}
-                  className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-stone-800 bg-white dark:bg-stone-900 font-bold text-xs disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-stone-800 transition-colors"
+                  className="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 font-bold text-xs disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
                 >
                   Prev
                 </button>
-                <span className="text-xs font-bold px-2 text-slate-700 dark:text-stone-300">
+                <span className="text-xs font-bold px-2 text-stone-700 dark:text-stone-300">
                   {ledgerPage} / {totalLedgerPages}
                 </span>
                 <button
                   type="button"
                   disabled={ledgerPage >= totalLedgerPages}
                   onClick={() => setLedgerPage(p => Math.min(totalLedgerPages, p + 1))}
-                  className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-stone-800 bg-white dark:bg-stone-900 font-bold text-xs disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-stone-800 transition-colors"
+                  className="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 font-bold text-xs disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
                 >
                   Next
                 </button>
@@ -1397,7 +1396,7 @@ const Inventory: React.FC<InventoryProps> = ({
           )}
 
           {itemsWithLedgerData.length === 0 && (
-            <div className="py-16 text-center text-slate-400">
+            <div className="py-16 text-center text-stone-400">
               <Package size={36} className="mx-auto mb-2 opacity-40" />
               <p className="text-sm font-semibold">No items match your filter criteria.</p>
               <button
@@ -1413,13 +1412,13 @@ const Inventory: React.FC<InventoryProps> = ({
 
       {/* VIEW: FEFO BATCH SUMMARY */}
       {subTab === 'fefo' && (
-        <div className="bg-white dark:bg-stone-900 border border-slate-200 dark:border-stone-800 rounded-2xl shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-slate-200 dark:border-stone-800 bg-slate-50/70 dark:bg-stone-950/70 flex items-center justify-between">
+        <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-950/70 flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white uppercase tracking-tight">
+              <h3 className="font-bold text-sm text-stone-900 dark:text-white uppercase tracking-tight">
                 First-Expired, First-Out (FEFO) Batch Inventory Summary
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-stone-500">
                 Sorted by nearest expiration date to avoid inventory spoilage or write-offs
               </p>
             </div>
@@ -1433,7 +1432,7 @@ const Inventory: React.FC<InventoryProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-100/70 dark:bg-stone-950/70 border-b border-slate-200 dark:border-stone-800 text-[10px] font-black uppercase text-slate-500 tracking-wider">
+                <tr className="bg-stone-100/70 dark:bg-stone-950/70 border-b border-stone-200 dark:border-stone-800 text-[10px] font-extrabold uppercase text-stone-500 tracking-wider">
                   <th className="py-3 px-4">FEFO Lot / Batch Code</th>
                   <th className="py-3 px-4">Item Name & Department</th>
                   <th className="py-3 px-4 text-center">Current SOH</th>
@@ -1443,42 +1442,42 @@ const Inventory: React.FC<InventoryProps> = ({
                   <th className="py-3 px-4 text-right">Batch Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-stone-800 text-xs">
+              <tbody className="divide-y divide-stone-100 dark:divide-stone-800 text-xs">
                 {itemsWithLedgerData.filter(item => item.daysToExpiry !== null && item.daysToExpiry <= 90).length > 0 ? (
                   itemsWithLedgerData.filter(item => item.daysToExpiry !== null && item.daysToExpiry <= 90).map(item => {
                     return (
-                      <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-stone-800/40 transition-colors">
-                        <td className="py-3 px-4 font-mono font-bold text-slate-900 dark:text-stone-100">
+                      <tr key={item.id} className="hover:bg-stone-50/70 dark:hover:bg-stone-800/40 transition-colors">
+                        <td className="py-3 px-4 font-mono font-bold text-stone-900 dark:text-stone-100">
                           {item.lotNumber || 'LOT-2609X'}
                         </td>
                         <td className="py-3 px-4">
-                          <div className="font-bold text-slate-900 dark:text-white">{item.name}</div>
-                          <div className="text-[10px] text-slate-400">{item.category} • {item.department}</div>
+                          <div className="font-bold text-stone-900 dark:text-white">{item.name}</div>
+                          <div className="text-[10px] text-stone-400">{item.category} • {item.department}</div>
                         </td>
-                        <td className="py-3 px-4 text-center font-black text-slate-900 dark:text-white">
-                          {item.stock} <span className="text-[10px] text-slate-400 font-normal">{item.unit}</span>
+                        <td className="py-3 px-4 text-center font-extrabold text-stone-900 dark:text-white">
+                          {item.stock} <span className="text-[10px] text-stone-400 font-normal">{item.unit}</span>
                         </td>
-                        <td className="py-3 px-4 font-mono text-slate-700 dark:text-stone-300">
+                        <td className="py-3 px-4 font-mono text-stone-700 dark:text-stone-300">
                           {item.expiryDate || 'N/A'}
                         </td>
                         <td className="py-3 px-4 text-center font-bold">
                           {item.daysToExpiry !== null ? (
-                            <span className={item.daysToExpiry < 0 ? 'text-rose-600' : item.daysToExpiry <= 30 ? 'text-amber-600' : 'text-slate-700 dark:text-stone-300'}>
+                            <span className={item.daysToExpiry < 0 ? 'text-rose-600' : item.daysToExpiry <= 30 ? 'text-amber-600' : 'text-stone-700 dark:text-stone-300'}>
                               {item.daysToExpiry} days
                             </span>
                           ) : '—'}
                         </td>
                         <td className="py-3 px-4 text-center">
                           {item.expiryStatus === 'EXPIRED' ? (
-                            <span className="px-2.5 py-0.5 rounded text-[10px] font-black uppercase bg-rose-100 text-rose-700 border border-rose-200">
+                            <span className="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-rose-100 text-rose-700 border border-rose-200">
                               EXPIRED
                             </span>
                           ) : item.expiryStatus === 'CRITICAL' ? (
-                            <span className="px-2.5 py-0.5 rounded text-[10px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-300">
+                            <span className="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 border border-amber-300">
                               CRITICAL (&lt;30D)
                             </span>
                           ) : (
-                            <span className="px-2.5 py-0.5 rounded text-[10px] font-black uppercase bg-yellow-100 text-yellow-800 border border-yellow-200">
+                            <span className="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-yellow-100 text-yellow-800 border border-yellow-200">
                               ATTENTION (31–90D)
                             </span>
                           )}
@@ -1504,7 +1503,7 @@ const Inventory: React.FC<InventoryProps> = ({
                   })
                 ) : (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400 font-medium">
+                    <td colSpan={7} className="py-8 text-center text-stone-400 font-medium">
                       No batches expiring within 90 days found for this view.
                     </td>
                   </tr>
@@ -1518,9 +1517,9 @@ const Inventory: React.FC<InventoryProps> = ({
       {/* VIEW: CATALOG (Standard cards / table) */}
       {subTab === 'catalog' && (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-stone-900 rounded-2xl border border-slate-200 dark:border-stone-800 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-              <span className="text-[10px] font-black uppercase text-slate-400 mr-1 flex items-center gap-1">
+              <span className="text-[10px] font-extrabold uppercase text-stone-400 mr-1 flex items-center gap-1">
                 <Filter size={12} /> Category:
               </span>
               {categories.map(cat => (
@@ -1529,8 +1528,8 @@ const Inventory: React.FC<InventoryProps> = ({
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3 py-1 rounded-lg font-bold uppercase transition-all whitespace-nowrap ${
                     selectedCategory === cat
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'bg-slate-100 dark:bg-stone-800 text-slate-600 dark:text-stone-400 hover:bg-slate-200'
+                      ? 'bg-stone-900 text-white shadow-xs'
+                      : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 hover:bg-stone-200'
                   }`}
                 >
                   {cat}
@@ -1543,23 +1542,23 @@ const Inventory: React.FC<InventoryProps> = ({
                 onClick={() => setShowLowStockOnly(!showLowStockOnly)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border ${
                   showLowStockOnly
-                    ? 'bg-amber-500 text-stone-950 border-amber-600 font-black shadow-xs'
-                    : 'bg-white dark:bg-stone-950 text-slate-600 border-slate-200 dark:border-stone-800'
+                    ? 'bg-amber-500 text-stone-950 border-amber-600 font-extrabold shadow-xs'
+                    : 'bg-white dark:bg-stone-950 text-stone-600 border-stone-200 dark:border-stone-800'
                 }`}
               >
                 <AlertTriangle size={14} /> Low Stock Alert
               </button>
 
-              <div className="flex items-center bg-slate-100 dark:bg-stone-950 rounded-xl border border-slate-200 dark:border-stone-800 p-0.5">
+              <div className="flex items-center bg-stone-100 dark:bg-stone-950 rounded-xl border border-stone-200 dark:border-stone-800 p-0.5">
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`p-1.5 rounded-lg text-xs ${viewMode === 'list' ? 'bg-white dark:bg-stone-800 shadow-xs text-slate-900' : 'text-slate-400'}`}
+                  className={`p-1.5 rounded-lg text-xs ${viewMode === 'list' ? 'bg-white dark:bg-stone-800 shadow-xs text-stone-900' : 'text-stone-400'}`}
                 >
                   <List size={14} />
                 </button>
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`p-1.5 rounded-lg text-xs ${viewMode === 'grid' ? 'bg-white dark:bg-stone-800 shadow-xs text-slate-900' : 'text-slate-400'}`}
+                  className={`p-1.5 rounded-lg text-xs ${viewMode === 'grid' ? 'bg-white dark:bg-stone-800 shadow-xs text-stone-900' : 'text-stone-400'}`}
                 >
                   <LayoutGrid size={14} />
                 </button>
@@ -1568,10 +1567,10 @@ const Inventory: React.FC<InventoryProps> = ({
           </div>
 
           {viewMode === 'list' ? (
-            <div className="bg-white dark:bg-stone-900 rounded-2xl border border-slate-200 dark:border-stone-800 shadow-xs overflow-hidden">
+            <div className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-xs overflow-hidden">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-100/70 dark:bg-stone-950/70 border-b border-slate-200 dark:border-stone-800 text-[10px] font-black uppercase text-slate-500 tracking-wider">
+                  <tr className="bg-stone-100/70 dark:bg-stone-950/70 border-b border-stone-200 dark:border-stone-800 text-[10px] font-extrabold uppercase text-stone-500 tracking-wider">
                     <th className="py-3 px-4">Item Details</th>
                     <th className="py-3 px-4">Category</th>
                     <th className="py-3 px-4 text-center">Opening ({monthShort})</th>
@@ -1580,12 +1579,12 @@ const Inventory: React.FC<InventoryProps> = ({
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-stone-800 text-xs">
+                <tbody className="divide-y divide-stone-100 dark:divide-stone-800 text-xs">
                   {itemsWithLedgerData.map(item => (
-                    <tr key={item.id} className="hover:bg-slate-50/80 dark:hover:bg-stone-800/40">
+                    <tr key={item.id} className="hover:bg-stone-50/80 dark:hover:bg-stone-800/40">
                       <td className="py-3 px-4">
-                        <div className="font-bold text-slate-900 dark:text-white uppercase">{item.name}</div>
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="font-bold text-stone-900 dark:text-white uppercase">{item.name}</div>
+                        <div className="text-[10px] text-stone-400 font-mono">
                           {item.lotNumber && <span>Lot: {item.lotNumber}</span>}
                           {item.lotNumber && item.expiryDate && <span className="mx-1">•</span>}
                           {item.expiryDate && <span>Exp: {item.expiryDate}</span>}
@@ -1593,17 +1592,17 @@ const Inventory: React.FC<InventoryProps> = ({
                         </div>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="text-[10px] font-bold uppercase bg-slate-100 dark:bg-stone-800 px-2 py-0.5 rounded">
+                        <span className="text-[10px] font-bold uppercase bg-stone-100 dark:bg-stone-800 px-2 py-0.5 rounded">
                           {item.category}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-center font-bold text-slate-700 dark:text-stone-300">
-                        {item.openStock} <span className="text-[10px] text-slate-400 font-normal">{item.unit}</span>
+                      <td className="py-3 px-4 text-center font-bold text-stone-700 dark:text-stone-300">
+                        {item.openStock} <span className="text-[10px] text-stone-400 font-normal">{item.unit}</span>
                       </td>
-                      <td className="py-3 px-4 text-center font-black text-sm">
-                        {item.stock} <span className="text-[10px] text-slate-400 font-normal">{item.unit}</span>
+                      <td className="py-3 px-4 text-center font-extrabold text-sm">
+                        {item.stock} <span className="text-[10px] text-stone-400 font-normal">{item.unit}</span>
                       </td>
-                      <td className="py-3 px-4 text-center text-slate-500 font-medium">
+                      <td className="py-3 px-4 text-center text-stone-500 font-medium">
                         {item.minStock || 0} {item.unit}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -1622,7 +1621,7 @@ const Inventory: React.FC<InventoryProps> = ({
                           </button>
                           <button
                             onClick={() => openEditModal(item)}
-                            className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                            className="p-1 text-stone-400 hover:text-stone-700 rounded-lg"
                             title="Edit Item"
                           >
                             <Edit2 size={13} />
@@ -1630,7 +1629,7 @@ const Inventory: React.FC<InventoryProps> = ({
                           {isAdmin && (
                             <button
                               onClick={() => handleDeleteItem(item)}
-                              className="p-1 text-slate-300 hover:text-rose-600 rounded-lg"
+                              className="p-1 text-stone-300 hover:text-rose-600 rounded-lg"
                               title="Delete Item"
                             >
                               <Trash2 size={13} />
@@ -1655,25 +1654,25 @@ const Inventory: React.FC<InventoryProps> = ({
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {itemsWithLedgerData.map(item => (
-                <div key={item.id} className="bg-white dark:bg-stone-900 rounded-2xl border border-slate-200 dark:border-stone-800 p-4 shadow-xs flex flex-col justify-between">
+                <div key={item.id} className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-xs flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 mb-2">
-                      <span className="bg-slate-100 dark:bg-stone-800 px-2 py-0.5 rounded uppercase">{item.category}</span>
+                    <div className="flex items-center justify-between text-[10px] font-bold text-stone-500 mb-2">
+                      <span className="bg-stone-100 dark:bg-stone-800 px-2 py-0.5 rounded uppercase">{item.category}</span>
                       <span className="font-mono">{item.lotNumber || ''}</span>
                     </div>
-                    <h4 className="font-bold text-sm text-slate-900 dark:text-white uppercase leading-tight">{item.name}</h4>
-                    {item.expiryDate && <p className="text-[11px] text-slate-400 mt-1">Exp: {item.expiryDate}</p>}
+                    <h4 className="font-bold text-sm text-stone-900 dark:text-white uppercase leading-tight">{item.name}</h4>
+                    {item.expiryDate && <p className="text-[11px] text-stone-400 mt-1">Exp: {item.expiryDate}</p>}
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-stone-800">
+                  <div className="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800">
                     <div className="flex items-baseline justify-between mb-3">
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block">Current Stock</span>
-                        <span className="text-[10px] font-semibold text-slate-500">Open ({monthShort}): {item.openStock} {item.unit}</span>
+                        <span className="text-[10px] uppercase font-bold text-stone-400 block">Current Stock</span>
+                        <span className="text-[10px] font-semibold text-stone-500">Open ({monthShort}): {item.openStock} {item.unit}</span>
                       </div>
                       <div className="text-right">
-                        <span className="text-xl font-black text-slate-900 dark:text-white">{item.stock}</span>{' '}
-                        <span className="text-xs font-bold text-slate-400">{item.unit}</span>
+                        <span className="text-xl font-extrabold text-stone-900 dark:text-white">{item.stock}</span>{' '}
+                        <span className="text-xs font-bold text-stone-400">{item.unit}</span>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2 mt-2">
@@ -1691,16 +1690,16 @@ const Inventory: React.FC<InventoryProps> = ({
                       </button>
                     </div>
                     {isAdmin && (
-                      <div className="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-slate-100 dark:border-stone-800">
+                      <div className="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-stone-100 dark:border-stone-800">
                         <button
                           onClick={() => openEditModal(item)}
-                          className="flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-stone-300 transition-colors"
+                          className="flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-stone-500 hover:text-stone-800 dark:hover:text-stone-300 transition-colors"
                         >
                           <Edit2 size={12} /> Edit
                         </button>
                         <button
                           onClick={() => handleDeleteItem(item)}
-                          className="flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-rose-600 transition-colors"
+                          className="flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-stone-300 hover:text-rose-600 transition-colors"
                         >
                           <Trash2 size={12} /> Delete
                         </button>
@@ -1730,37 +1729,37 @@ const Inventory: React.FC<InventoryProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white dark:bg-stone-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-stone-800"
+              className="bg-white dark:bg-stone-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-stone-800"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-stone-800">
+              <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
                 <div className="flex items-center gap-2">
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${dayLogType === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                     {dayLogType === 'IN' ? <ArrowDownRight size={18} /> : <ArrowUpRight size={18} />}
                   </div>
                   <div>
-                    <h3 className="font-bold text-base text-slate-900 dark:text-white">
+                    <h3 className="font-bold text-base text-stone-900 dark:text-white">
                       Log Day {dayLogType === 'IN' ? 'Stock In (+)' : 'Stock Out (-)'}
                     </h3>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-stone-400">
                       {selectedDept} • {dayLogItem.name}
                     </p>
                   </div>
                 </div>
-                <button onClick={() => setIsDayLogOpen(false)} className="text-slate-400 hover:text-slate-600">
+                <button onClick={() => setIsDayLogOpen(false)} className="text-stone-400 hover:text-stone-600">
                   <X size={18} />
                 </button>
               </div>
 
               <form onSubmit={handleConfirmDayLog} className="space-y-4 mt-4">
                 {/* Movement Type Switcher */}
-                <div className="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-stone-950 p-1 rounded-xl">
+                <div className="grid grid-cols-2 gap-2 bg-stone-100 dark:bg-stone-950 p-1 rounded-xl">
                   <button
                     type="button"
                     onClick={() => setDayLogType('IN')}
                     className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
                       dayLogType === 'IN'
                         ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'text-slate-600 dark:text-stone-400 hover:text-slate-900'
+                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'
                     }`}
                   >
                     <Plus size={14} /> Stock In (+)
@@ -1771,21 +1770,21 @@ const Inventory: React.FC<InventoryProps> = ({
                     className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
                       dayLogType === 'OUT'
                         ? 'bg-rose-600 text-white shadow-xs'
-                        : 'text-slate-600 dark:text-stone-400 hover:text-slate-900'
+                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'
                     }`}
                   >
                     <Minus size={14} /> Stock Out (-)
                   </button>
                 </div>
 
-                <div className="bg-slate-50 dark:bg-stone-800/60 p-3 rounded-xl border border-slate-200 dark:border-stone-700 flex items-center justify-between text-xs">
+                <div className="bg-stone-50 dark:bg-stone-800/60 p-3 rounded-xl border border-stone-200 dark:border-stone-700 flex items-center justify-between text-xs">
                   <div>
-                    <div className="font-bold text-slate-800 dark:text-stone-200 uppercase">{dayLogItem.name}</div>
-                    <div className="text-[10px] text-slate-400 font-mono mt-0.5">{dayLogItem.lotNumber} • Exp {dayLogItem.expiryDate}</div>
+                    <div className="font-bold text-stone-800 dark:text-stone-200 uppercase">{dayLogItem.name}</div>
+                    <div className="text-[10px] text-stone-400 font-mono mt-0.5">{dayLogItem.lotNumber} • Exp {dayLogItem.expiryDate}</div>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] uppercase font-bold text-slate-400">Available:</span>
-                    <div className="font-black text-slate-900 dark:text-white text-sm">
+                    <span className="text-[10px] uppercase font-bold text-stone-400">Available:</span>
+                    <div className="font-extrabold text-stone-900 dark:text-white text-sm">
                       {dayLogItem.stock} {dayLogItem.unit}
                     </div>
                   </div>
@@ -1793,18 +1792,18 @@ const Inventory: React.FC<InventoryProps> = ({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Entry Date</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Entry Date</label>
                     <input
                       type="date"
                       required
                       value={dayLogDate}
                       onChange={(e) => setDayLogDate(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white font-medium"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs text-stone-900 dark:text-white font-medium"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">
                       Quantity ({dayLogItem.unit})
                     </label>
                     <input
@@ -1815,7 +1814,7 @@ const Inventory: React.FC<InventoryProps> = ({
                       placeholder="e.g. 4 or 12"
                       value={dayLogQty}
                       onChange={(e) => setDayLogQty(e.target.value)}
-                      className={`w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-sm font-black outline-none focus:ring-2 ${
+                      className={`w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-sm font-extrabold outline-none focus:ring-2 ${
                         dayLogType === 'IN' ? 'text-emerald-600 focus:ring-emerald-500' : 'text-rose-600 focus:ring-rose-500'
                       }`}
                     />
@@ -1824,7 +1823,7 @@ const Inventory: React.FC<InventoryProps> = ({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">
                       Reference / Voucher #
                     </label>
                     <input
@@ -1832,12 +1831,12 @@ const Inventory: React.FC<InventoryProps> = ({
                       placeholder="e.g. WH-2026-11-001"
                       value={dayLogRefNo}
                       onChange={(e) => setDayLogRefNo(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-mono uppercase"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-mono uppercase"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">
                       {dayLogType === 'IN' ? 'Received From' : 'Released To / Station'}
                     </label>
                     <input
@@ -1845,27 +1844,27 @@ const Inventory: React.FC<InventoryProps> = ({
                       placeholder={dayLogType === 'IN' ? 'e.g. Warehouse Driver' : 'e.g. Chef Juan / Service Bar'}
                       value={dayLogPerson}
                       onChange={(e) => setDayLogPerson(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                  <label className="block text-xs font-bold uppercase text-stone-500 mb-1">
                     {dayLogType === 'IN' ? 'Delivery Source' : 'Usage Reason / Purpose'}
                   </label>
                   <input
                     type="text"
                     value={dayLogReason}
                     onChange={(e) => setDayLogReason(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
                   />
                 </div>
 
                 {dayLogType === 'IN' && (
                   <div className="grid grid-cols-2 gap-3 p-3 bg-amber-50/50 dark:bg-amber-950/20 rounded-xl border border-amber-200/30 dark:border-amber-800/30">
                     <div>
-                      <label className="block text-[10px] font-black uppercase text-amber-700 dark:text-amber-400 mb-1">Update Batch / Lot #</label>
+                      <label className="block text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mb-1">Update Batch / Lot #</label>
                       <input
                         type="text"
                         value={dayLogLot}
@@ -1875,7 +1874,7 @@ const Inventory: React.FC<InventoryProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-black uppercase text-amber-700 dark:text-amber-400 mb-1">Update Expiry Date</label>
+                      <label className="block text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-400 mb-1">Update Expiry Date</label>
                       <input
                         type="date"
                         value={dayLogExpiry}
@@ -1886,11 +1885,11 @@ const Inventory: React.FC<InventoryProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-stone-800">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-200 dark:border-stone-800">
                   <button
                     type="button"
                     onClick={() => setIsDayLogOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-stone-800"
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800"
                   >
                     Cancel
                   </button>
@@ -1917,62 +1916,62 @@ const Inventory: React.FC<InventoryProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white dark:bg-stone-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-stone-800"
+              className="bg-white dark:bg-stone-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-stone-800"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-stone-800">
+              <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
                 <div>
-                  <h3 className="font-bold text-base text-slate-900 dark:text-white">
+                  <h3 className="font-bold text-base text-stone-900 dark:text-white">
                     Add Item to {selectedDept} Designated Inventory
                   </h3>
-                  <p className="text-[11px] text-slate-400">Track a new specific item with FEFO lot tracking</p>
+                  <p className="text-[11px] text-stone-400">Track a new specific item with FEFO lot tracking</p>
                 </div>
-                <button onClick={() => setIsAddItemOpen(false)} className="text-slate-400 hover:text-slate-600">
+                <button onClick={() => setIsAddItemOpen(false)} className="text-stone-400 hover:text-stone-600">
                   <X size={18} />
                 </button>
               </div>
 
               <form onSubmit={handleAddNewItem} className="space-y-4 mt-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Item Name</label>
+                  <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Item Name</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. MOISTURE-BARRIER FLUX GEL CARTRIDGE"
                     value={newItemName}
                     onChange={(e) => setNewItemName(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold uppercase text-slate-900 dark:text-white"
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold uppercase text-stone-900 dark:text-white"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">FEFO Lot / Batch Code</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">FEFO Lot / Batch Code</label>
                     <input
                       type="text"
                       placeholder="e.g. LOT-ENG-2609X"
                       value={newItemLot}
                       onChange={(e) => setNewItemLot(e.target.value.toUpperCase())}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-mono uppercase"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-mono uppercase"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Expiration Date</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Expiration Date</label>
                     <input
                       type="date"
                       value={newItemExpiry}
                       onChange={(e) => setNewItemExpiry(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Category</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Category</label>
                     <select
                       value={newItemCategory}
                       onChange={(e) => setNewItemCategory(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
                     >
                       <option value="Food">Food</option>
                       <option value="Beverages">Beverages</option>
@@ -1983,48 +1982,48 @@ const Inventory: React.FC<InventoryProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Unit of Measure</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Unit of Measure</label>
                     <input
                       type="text"
                       required
                       placeholder="PCS, KGS, PACKS..."
                       value={newItemUnit}
                       onChange={(e) => setNewItemUnit(e.target.value.toUpperCase())}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold uppercase"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold uppercase"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Starting Opening Stock</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Starting Opening Stock</label>
                     <input
                       type="number"
                       step="any"
                       min="0"
                       value={newItemInitialStock}
                       onChange={(e) => setNewItemInitialStock(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Par / Minimum Stock</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Par / Minimum Stock</label>
                     <input
                       type="number"
                       step="any"
                       min="0"
                       value={newItemMinStock}
                       onChange={(e) => setNewItemMinStock(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-stone-800">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-200 dark:border-stone-800">
                   <button
                     type="button"
                     onClick={() => setIsAddItemOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-stone-800"
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800"
                   >
                     Cancel
                   </button>
@@ -2049,60 +2048,60 @@ const Inventory: React.FC<InventoryProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white dark:bg-stone-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-stone-800"
+              className="bg-white dark:bg-stone-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-stone-800"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-stone-800">
+              <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
                 <div>
-                  <h3 className="font-bold text-base text-slate-900 dark:text-white">
+                  <h3 className="font-bold text-base text-stone-900 dark:text-white">
                     Edit Catalog Item
                   </h3>
-                  <p className="text-[11px] text-slate-400">ID: {selectedItemForAction?.id}</p>
+                  <p className="text-[11px] text-stone-400">ID: {selectedItemForAction?.id}</p>
                 </div>
-                <button onClick={() => setIsEditItemOpen(false)} className="text-slate-400 hover:text-slate-600">
+                <button onClick={() => setIsEditItemOpen(false)} className="text-stone-400 hover:text-stone-600">
                   <X size={18} />
                 </button>
               </div>
 
               <form onSubmit={handleUpdateItem} className="space-y-4 mt-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Item Name</label>
+                  <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Item Name</label>
                   <input
                     type="text"
                     required
                     value={newItemName}
                     onChange={(e) => setNewItemName(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold uppercase"
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold uppercase"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">FEFO Lot / Batch</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">FEFO Lot / Batch</label>
                     <input
                       type="text"
                       value={newItemLot}
                       onChange={(e) => setNewItemLot(e.target.value.toUpperCase())}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-mono uppercase"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-mono uppercase"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Expiration Date</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Expiration Date</label>
                     <input
                       type="date"
                       value={newItemExpiry}
                       onChange={(e) => setNewItemExpiry(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Category</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Category</label>
                     <select
                       value={newItemCategory}
                       onChange={(e) => setNewItemCategory(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs"
                     >
                       <option value="Food">Food</option>
                       <option value="Beverages">Beverages</option>
@@ -2113,13 +2112,13 @@ const Inventory: React.FC<InventoryProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-500 mb-1">Unit</label>
+                    <label className="block text-xs font-bold uppercase text-stone-500 mb-1">Unit</label>
                     <input
                       type="text"
                       required
                       value={newItemUnit}
                       onChange={(e) => setNewItemUnit(e.target.value.toUpperCase())}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold uppercase"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold uppercase"
                     />
                   </div>
                   <div>
@@ -2131,16 +2130,16 @@ const Inventory: React.FC<InventoryProps> = ({
                       value={newItemMinStock}
                       onChange={(e) => setNewItemMinStock(e.target.value)}
                       placeholder="e.g. 10"
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-amber-300 dark:border-amber-700/60 rounded-xl p-2.5 text-xs font-bold text-amber-900 dark:text-amber-200"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-amber-300 dark:border-amber-700/60 rounded-xl p-2.5 text-xs font-bold text-amber-900 dark:text-amber-200"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-stone-800">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-200 dark:border-stone-800">
                   <button
                     type="button"
                     onClick={() => setIsEditItemOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-stone-800"
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800"
                   >
                     Cancel
                   </button>
@@ -2165,41 +2164,41 @@ const Inventory: React.FC<InventoryProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white dark:bg-stone-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-stone-800"
+              className="bg-white dark:bg-stone-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 dark:border-stone-800"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-stone-800">
+              <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
                     <ArrowRightLeft size={18} />
                   </div>
                   <div>
-                    <h3 className="font-bold text-base text-slate-900 dark:text-white">Warehouse Transfer</h3>
-                    <p className="text-[11px] text-slate-400">Move stock to a specific department</p>
+                    <h3 className="font-bold text-base text-stone-900 dark:text-white">Warehouse Transfer</h3>
+                    <p className="text-[11px] text-stone-400">Move stock to a specific department</p>
                   </div>
                 </div>
-                <button onClick={() => setIsTransferOpen(false)} className="text-slate-400 hover:text-slate-600">
+                <button onClick={() => setIsTransferOpen(false)} className="text-stone-400 hover:text-stone-600">
                   <X size={18} />
                 </button>
               </div>
 
               <form onSubmit={handleTransferSubmit} className="space-y-4 mt-4">
                 <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-xl border border-blue-100 dark:border-blue-800/50">
-                  <div className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 mb-1">Source Item (Main Warehouse)</div>
-                  <div className="font-bold text-slate-900 dark:text-white text-sm uppercase">{transferItem.name}</div>
+                  <div className="text-[10px] font-extrabold uppercase text-blue-600 dark:text-blue-400 mb-1">Source Item (Main Warehouse)</div>
+                  <div className="font-bold text-stone-900 dark:text-white text-sm uppercase">{transferItem.name}</div>
                   <div className="flex justify-between items-center mt-2">
-                    <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Available Stock:</span>
-                    <span className="text-xs font-black text-slate-900 dark:text-white">{transferItem.stock} {transferItem.unit}</span>
+                    <span className="text-[10px] text-stone-500 uppercase font-bold tracking-wider">Available Stock:</span>
+                    <span className="text-xs font-extrabold text-stone-900 dark:text-white">{transferItem.stock} {transferItem.unit}</span>
                   </div>
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">Target Department</label>
+                    <label className="block text-[10px] font-extrabold uppercase text-stone-500 mb-1">Target Department</label>
                     <select
                       required
                       value={transferTargetDept}
                       onChange={(e) => setTransferTargetDept(e.target.value as Department)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs font-bold"
                     >
                       {availableDepartments.filter(d => d !== 'Purchasing' && d !== 'Admin').map(dept => (
                         <option key={dept} value={dept}>{dept}</option>
@@ -2208,7 +2207,7 @@ const Inventory: React.FC<InventoryProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">Transfer Quantity ({transferItem.unit})</label>
+                    <label className="block text-[10px] font-extrabold uppercase text-stone-500 mb-1">Transfer Quantity ({transferItem.unit})</label>
                     <input
                       type="number"
                       step="any"
@@ -2218,26 +2217,26 @@ const Inventory: React.FC<InventoryProps> = ({
                       placeholder={`Max: ${transferItem.stock}`}
                       value={transferQty}
                       onChange={(e) => setTransferQty(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-sm font-black text-blue-600 focus:ring-2 focus:ring-blue-500 outline-none"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-sm font-extrabold text-blue-600 focus:ring-2 focus:ring-blue-500 outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">Transfer Notes (Optional)</label>
+                    <label className="block text-[10px] font-extrabold uppercase text-stone-500 mb-1">Transfer Notes (Optional)</label>
                     <textarea
                       value={transferNotes}
                       onChange={(e) => setTransferNotes(e.target.value)}
                       placeholder="e.g. Weekly requisition fulfillment"
-                      className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-200 dark:border-stone-800 rounded-xl p-2.5 text-xs h-20 resize-none"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs h-20 resize-none"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-stone-800">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-200 dark:border-stone-800">
                   <button
                     type="button"
                     onClick={() => setIsTransferOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-stone-800 transition-colors"
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
                   >
                     Cancel
                   </button>
@@ -2268,31 +2267,31 @@ const Inventory: React.FC<InventoryProps> = ({
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-white dark:bg-stone-900 rounded-[32px] max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-stone-800"
+              className="bg-white dark:bg-stone-900 rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-stone-200 dark:border-stone-800"
             >
               <div className="p-8 text-center">
                 <div className="w-16 h-16 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
                   <AlertTriangle size={32} />
                 </div>
-                <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight mb-2">Delete Item?</h3>
-                <p className="text-slate-500 dark:text-stone-400 text-xs font-medium leading-relaxed">
-                  Are you sure you want to remove <span className="font-bold text-slate-900 dark:text-white uppercase">"{deleteItemTarget.name}"</span>? 
+                <h3 className="text-xl font-extrabold text-stone-900 dark:text-white uppercase tracking-tight mb-2">Delete Item?</h3>
+                <p className="text-stone-500 dark:text-stone-400 text-xs font-medium leading-relaxed">
+                  Are you sure you want to remove <span className="font-bold text-stone-900 dark:text-white uppercase">"{deleteItemTarget.name}"</span>? 
                   This action is permanent and will remove it from the {activeInventoryType === 'warehouse' ? 'Main Warehouse' : `${selectedDept} catalog`}.
                 </p>
               </div>
               
-              <div className="flex border-t border-slate-100 dark:border-stone-800">
+              <div className="flex border-t border-stone-100 dark:border-stone-800">
                 <button 
                   onClick={() => setIsDeleteItemConfirmOpen(false)}
                   disabled={isDeleting}
-                  className="flex-1 py-5 text-slate-500 dark:text-stone-400 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-stone-800/50 transition-colors border-r border-slate-100 dark:border-stone-800 outline-none"
+                  className="flex-1 py-5 text-stone-500 dark:text-stone-400 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-stone-50 dark:hover:bg-stone-800/50 transition-colors border-r border-stone-100 dark:border-stone-800 outline-none"
                 >
                   Keep Item
                 </button>
                 <button 
                   onClick={executeDeleteItem}
                   disabled={isDeleting}
-                  className="flex-1 py-5 text-rose-600 dark:text-rose-400 text-[10px] font-black uppercase tracking-widest hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors flex items-center justify-center gap-2 outline-none"
+                  className="flex-1 py-5 text-rose-600 dark:text-rose-400 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors flex items-center justify-center gap-2 outline-none"
                 >
                   {isDeleting ? (
                     <RefreshCw size={14} className="animate-spin" />
@@ -2314,31 +2313,31 @@ const Inventory: React.FC<InventoryProps> = ({
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-white dark:bg-stone-900 rounded-[32px] max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-stone-800"
+              className="bg-white dark:bg-stone-900 rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-stone-200 dark:border-stone-800"
             >
               <div className="p-8 text-center">
                 <div className="w-16 h-16 bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
                   <ShieldAlert size={32} />
                 </div>
-                <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight mb-2">Reset Catalog?</h3>
-                <p className="text-slate-500 dark:text-stone-400 text-xs font-medium leading-relaxed">
-                  Are you sure you want to reset <span className="font-bold text-slate-900 dark:text-white">{selectedDept}</span> designated inventory to the official Sunlight standard starter catalog? 
+                <h3 className="text-xl font-extrabold text-stone-900 dark:text-white uppercase tracking-tight mb-2">Reset Catalog?</h3>
+                <p className="text-stone-500 dark:text-stone-400 text-xs font-medium leading-relaxed">
+                  Are you sure you want to reset <span className="font-bold text-stone-900 dark:text-white">{selectedDept}</span> designated inventory to the official Sunlight standard starter catalog? 
                   <span className="block mt-2 text-rose-500 font-bold">This will overwrite all current stock levels and custom items for this department.</span>
                 </p>
               </div>
               
-              <div className="flex border-t border-slate-100 dark:border-stone-800">
+              <div className="flex border-t border-stone-100 dark:border-stone-800">
                 <button 
                   onClick={() => setIsResetConfirmOpen(false)}
                   disabled={isResetting}
-                  className="flex-1 py-5 text-slate-500 dark:text-stone-400 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-stone-800/50 transition-colors border-r border-slate-100 dark:border-stone-800 outline-none"
+                  className="flex-1 py-5 text-stone-500 dark:text-stone-400 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-stone-50 dark:hover:bg-stone-800/50 transition-colors border-r border-stone-100 dark:border-stone-800 outline-none"
                 >
                   Cancel
                 </button>
                 <button 
                   onClick={executeResetDefaults}
                   disabled={isResetting}
-                  className="flex-1 py-5 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-widest hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors flex items-center justify-center gap-2 outline-none font-bold"
+                  className="flex-1 py-5 text-amber-600 dark:text-amber-400 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors flex items-center justify-center gap-2 outline-none font-bold"
                 >
                   {isResetting ? (
                     <RefreshCw size={14} className="animate-spin" />

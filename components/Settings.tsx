@@ -6,6 +6,8 @@ import { verifyAdminPassword, verifyDepartmentPassword, isDepartmentPasswordSet,
 import { Save, Lock, ShieldCheck, ShieldAlert, KeyRound, Shield, Eye, EyeOff, X, HelpCircle, Moon, Sun, Image as ImageIcon, LogIn, User as UserIcon, RefreshCw, Zap, Volume2, VolumeX, Play, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { playNotificationChime, ChimeType } from '../src/utils/audioChime';
+import { PageHeader } from '../src/components/PageHeader';
+import { Switch } from '../src/components/Switch';
 
 interface SettingsProps {
   defaultDept: Department | null;
@@ -161,34 +163,34 @@ export default function Settings({
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-500 pb-10">
-      <div className="flex justify-between items-end px-1">
-        <div>
-          <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">Preferences</h2>
-          <p className="text-xs text-stone-500 dark:text-stone-400 font-medium italic mt-1">Global configuration</p>
-        </div>
-        {isAdmin && (
-          <div className="flex items-center gap-1 px-2 py-1 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-full border border-red-100 dark:border-red-900/50 shadow-sm animate-pulse">
-            <ShieldCheck size={12} />
-            <span className="text-[9px] font-black uppercase tracking-widest">Admin</span>
-          </div>
-        )}
-      </div>
+    <div className="view-shell mx-auto max-w-5xl space-y-5 pb-10 animate-in fade-in duration-300">
+      <PageHeader
+        eyebrow="Account & system"
+        title="Settings"
+        description="Department access, appearance, notification sounds and warehouse permissions."
+        actions={
+          isAdmin ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-maroon-bg/15 bg-maroon-bg/[0.06] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-maroon-text dark:border-gold-bg/20 dark:bg-gold-bg/10 dark:text-[#e2c15c]">
+              <ShieldCheck size={12} />
+              Administrator
+            </span>
+          ) : undefined
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Left Column - General, Appearance, Backgrounds */}
         <div className="space-y-6">
           {/* General Card */}
-          <div className="bg-white/70 dark:bg-stone-900/70 p-5 rounded-[24px] border border-stone-200/50 dark:border-stone-800/50 shadow-sm space-y-6 transition-colors backdrop-blur-sm">
+          <div className="space-y-5 rounded-xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:border-white/[0.07] dark:bg-stone-900/85">
             <section className="space-y-3">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-1 h-4 maroon-bg rounded-full"></div>
-                <h3 className="text-[9px] font-black text-stone-900 dark:text-stone-100 uppercase tracking-[0.2em]">General</h3>
+              <div className="mb-1 border-b border-stone-100 pb-2.5 dark:border-white/[0.06]">
+                <h3 className="section-label">General</h3>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-[8px] font-black text-stone-400 uppercase mb-1.5 ml-1 tracking-wider">Access Department</label>
+                  <label className="mb-1.5 ml-0.5 block text-[11px] font-medium text-stone-500 dark:text-stone-400">Access Department</label>
                   <div className="relative">
                     <select 
                       value={selectedDept || ""} 
@@ -209,86 +211,75 @@ export default function Settings({
                 <button 
                   disabled={!!verifyingAction}
                   onClick={() => startVerification('save_settings')}
-                  className="w-full py-3.5 maroon-accent-bg gold-text rounded-xl font-black text-[9px] uppercase tracking-widest shadow-lg active:scale-[0.98] disabled:opacity-50 transition-all flex items-center justify-center gap-2 border border-red-900/10 dark:border-white/5"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-maroon-bg py-3 text-xs font-semibold text-[#f2dd9b] transition-colors hover:bg-[#5d0606] disabled:opacity-50 active:scale-[0.99]"
                 >
-                  <Save size={14} /> Save Preferences
+                  <Save size={14} /> Save preferences
                 </button>
               </div>
             </section>
           </div>
 
           {/* Appearance Card */}
-          <div className="bg-white/70 dark:bg-stone-900/70 p-5 rounded-[24px] border border-stone-200/50 dark:border-stone-800/50 shadow-sm space-y-6 transition-colors backdrop-blur-sm">
+          <div className="space-y-5 rounded-xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:border-white/[0.07] dark:bg-stone-900/85">
             <section className="space-y-3">
               <div className="flex items-center gap-2 mb-1">
-                <div className="w-1 h-4 maroon-bg rounded-full"></div>
-                <h3 className="text-[9px] font-black text-stone-900 dark:text-stone-100 uppercase tracking-[0.2em]">Appearance</h3>
+                <h3 className="section-label">Appearance</h3>
               </div>
 
-              <div className="p-3 bg-stone-50 dark:bg-stone-950 rounded-xl border border-stone-100 dark:border-stone-800 flex items-center justify-between transition-colors">
-                <div>
-                  <h4 className="text-[10px] font-black text-stone-800 dark:text-stone-200 uppercase tracking-tight">Dark Mode</h4>
-                  <p className="text-[8px] text-stone-500 dark:text-stone-400 font-medium italic">Adjust visual theme</p>
-                </div>
-                <button 
-                  onClick={() => onThemeToggle(!isDarkMode)}
-                  className={`w-12 h-6 rounded-full transition-all relative ${isDarkMode ? 'bg-stone-800' : 'bg-stone-200'}`}
-                >
-                  <div className={`absolute top-1 w-4 h-4 rounded-full transition-all flex items-center justify-center ${isDarkMode ? 'left-7 bg-indigo-500' : 'left-1 bg-white shadow-sm'}`}>
-                    {isDarkMode ? <Moon size={10} className="text-white" /> : <Sun size={10} className="text-amber-500" />}
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-stone-200/70 bg-stone-50/60 px-4 py-3 transition-colors dark:border-white/[0.06] dark:bg-white/[0.03]">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-stone-500 shadow-sm dark:bg-white/10 dark:text-gold-bg">
+                    {isDarkMode ? <Moon size={15} /> : <Sun size={15} />}
+                  </span>
+                  <div>
+                    <h4 className="text-[13px] font-medium text-stone-900 dark:text-stone-100">Dark mode</h4>
+                    <p className="text-[11px] text-stone-500 dark:text-stone-400">Easier on the eyes during night shifts</p>
                   </div>
-                </button>
+                </div>
+                <Switch checked={isDarkMode} onChange={(next) => onThemeToggle(next)} label="Dark mode" />
               </div>
 
-              <div className="p-4 bg-stone-50 dark:bg-stone-950 rounded-2xl border border-stone-200 dark:border-stone-800 flex items-start justify-between gap-4 transition-colors">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-xs font-black text-stone-900 dark:text-stone-100 uppercase tracking-tight">
-                      Lightest Mode (Lenovo Tab M8 HD Profile)
-                    </h4>
-                    {isLightestMode && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[8px] font-black uppercase tracking-wider">
-                        ⚡ Active
+              <div className="rounded-xl border border-stone-200/70 bg-stone-50/60 p-4 transition-colors dark:border-white/[0.06] dark:bg-white/[0.03]">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="text-[13px] font-medium text-stone-900 dark:text-stone-100">Lightest mode</h4>
+                      <span className="rounded-md bg-stone-200/70 px-1.5 py-0.5 text-[10px] font-medium text-stone-500 dark:bg-white/10 dark:text-stone-400">
+                        Lenovo Tab M8 HD
+                      </span>
+                      {isLightestMode && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-gold-bg/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#8a6a12] dark:text-[#e2c15c]">
+                          <Zap size={9} className="fill-current" /> On
+                        </span>
+                      )}
+                    </div>
+                    <p className="max-w-prose text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">
+                      For low-spec tablets. Removes backdrop blur, paints a solid backdrop, drops heavy animations and
+                      shadows, and keeps long tables smooth — no visual debt if you leave it off.
+                    </p>
+                    {typeof window !== 'undefined' && /TB-?8505|Lenovo\s+Tab\s+M8/i.test(navigator.userAgent || '') && (
+                      <span className="mt-1 inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
+                        <Check size={10} /> Tablets profile detected
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] text-stone-600 dark:text-stone-400 font-medium leading-relaxed">
-                    Designed for <strong className="text-stone-800 dark:text-stone-200">Lenovo Tab M8 HD (2nd Gen) TB-8505F</strong> and low-spec tablets. Completely removes GPU blur filters (<code className="text-[9px] bg-stone-200 dark:bg-stone-800 px-1 py-0.5 rounded">backdrop-blur</code>), disables fixed background repaints, turns off heavy animations, flattens shadows, and limits DOM table sizes for zero-lag 60fps operation.
-                  </p>
-                  {typeof window !== 'undefined' && /TB-?8505|Lenovo\s+Tab\s+M8/i.test(navigator.userAgent || '') && (
-                    <div className="pt-1">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[9px] font-black uppercase tracking-wider border border-emerald-300 dark:border-emerald-800">
-                        ✓ Lenovo Tab M8 (TB-8505F) Detected
-                      </span>
-                    </div>
-                  )}
+                  <Switch checked={isLightestMode} onChange={(next) => onLightestModeToggle(next)} label="Lightest mode" />
                 </div>
-                <button 
-                  type="button"
-                  onClick={() => onLightestModeToggle(!isLightestMode)}
-                  className={`w-14 h-7 rounded-full transition-all relative shrink-0 cursor-pointer ${isLightestMode ? 'bg-amber-500 ring-2 ring-amber-300/50' : 'bg-stone-200 dark:bg-stone-800'}`}
-                  title={isLightestMode ? "Disable Lightest Mode" : "Enable Lightest Mode (Lenovo Tab M8 Optimized)"}
-                >
-                  <div className={`absolute top-1 w-5 h-5 rounded-full transition-all flex items-center justify-center ${isLightestMode ? 'left-8 bg-stone-950 shadow-sm' : 'left-1 bg-white shadow-sm'}`}>
-                    <Zap size={11} className={isLightestMode ? 'text-amber-400 fill-amber-400' : 'text-stone-400'} />
-                  </div>
-                </button>
               </div>
             </section>
           </div>
 
           {/* Backgrounds Card */}
           {defaultDept === 'Purchasing' && (
-            <div className="bg-white/70 dark:bg-stone-900/70 p-5 rounded-[24px] border border-stone-200/50 dark:border-stone-800/50 shadow-sm space-y-6 transition-colors backdrop-blur-sm animate-in slide-in-from-bottom-2 duration-300">
+            <div className="space-y-5 rounded-xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:border-white/[0.07] dark:bg-stone-900/85">
               <section className="space-y-3">
-                <div className="flex items-center gap-2 mb-1">
-                  <div className="w-1 h-4 maroon-bg rounded-full"></div>
-                  <h3 className="text-[9px] font-black text-stone-900 dark:text-stone-100 uppercase tracking-[0.2em]">Backgrounds</h3>
+                <div className="mb-1 border-b border-stone-100 pb-2.5 dark:border-white/[0.06]">
+                  <h3 className="section-label">Backdrop</h3>
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[8px] font-black text-stone-400 uppercase mb-1 ml-1 tracking-wider">Dark Mode URL</label>
+                    <label className="mb-1 ml-0.5 block text-[11px] font-medium text-stone-500 dark:text-stone-400">Dark Mode URL</label>
                     <input 
                       type="text" 
                       value={bgDark}
@@ -298,7 +289,7 @@ export default function Settings({
                     />
                   </div>
                   <div>
-                    <label className="block text-[8px] font-black text-stone-400 uppercase mb-1 ml-1 tracking-wider">Light Mode URL</label>
+                    <label className="mb-1 ml-0.5 block text-[11px] font-medium text-stone-500 dark:text-stone-400">Light Mode URL</label>
                     <input 
                       type="text" 
                       value={bgLight}
@@ -309,7 +300,7 @@ export default function Settings({
                   </div>
                   <button 
                     onClick={() => onUpdateBgConfig({ bgUrlDark: bgDark, bgUrlLight: bgLight })}
-                    className="w-full py-2 bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-stone-200 dark:hover:bg-stone-700 transition-all flex items-center justify-center gap-2 border border-stone-200 dark:border-stone-700"
+                    className="w-full py-2 bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 rounded-lg text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-stone-200 dark:hover:bg-stone-700 transition-all flex items-center justify-center gap-2 border border-stone-200 dark:border-stone-700"
                   >
                     <ImageIcon size={12} /> Update Backgrounds
                   </button>
@@ -320,24 +311,18 @@ export default function Settings({
 
           {/* Warehouse Inventory Control Card (Purchasing Only) */}
           {defaultDept === 'Purchasing' && (
-            <div className="bg-white/70 dark:bg-stone-900/70 p-5 rounded-[24px] border border-stone-200/50 dark:border-stone-800/50 shadow-sm space-y-6 transition-colors backdrop-blur-sm animate-in slide-in-from-bottom-2 duration-300">
+            <div className="space-y-5 rounded-xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:border-white/[0.07] dark:bg-stone-900/85">
               <section className="space-y-3">
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="w-1 h-4 maroon-bg rounded-full"></div>
-                  <h3 className="text-[9px] font-black text-stone-900 dark:text-stone-100 uppercase tracking-[0.2em]">Warehouse Inventory Control</h3>
+                  <h3 className="section-label">Warehouse Inventory Control</h3>
                 </div>
 
                 <div className="flex items-center justify-between p-3.5 bg-stone-50 dark:bg-stone-950 rounded-xl border border-stone-200 dark:border-stone-800">
                   <div>
                     <p className="text-xs font-bold text-stone-900 dark:text-stone-100">Warehouse Inventory for All Departments</p>
-                    <p className="text-[9px] text-stone-500 dark:text-stone-400">Turn on or off warehouse inventory access globally</p>
+                    <p className="text-[10px] text-stone-500 dark:text-stone-400">Turn on or off warehouse inventory access globally</p>
                   </div>
-                  <button 
-                    onClick={() => onWarehouseInventoryToggle && onWarehouseInventoryToggle(!warehouseInventoryEnabled)}
-                    className={`w-12 h-6 rounded-full transition-all relative ${warehouseInventoryEnabled ? 'bg-emerald-500' : 'bg-stone-300 dark:bg-stone-700'}`}
-                  >
-                    <div className={`absolute top-1 w-4 h-4 rounded-full transition-all bg-white shadow-sm ${warehouseInventoryEnabled ? 'left-7' : 'left-1'}`} />
-                  </button>
+                  <Switch checked={warehouseInventoryEnabled} onChange={(next) => onWarehouseInventoryToggle && onWarehouseInventoryToggle(next)} label="Warehouse inventory access" />
                 </div>
               </section>
             </div>
@@ -347,53 +332,50 @@ export default function Settings({
         {/* Right Column - Notification Sounds, Security */}
         <div className="space-y-6">
           {/* Notification Sounds Card */}
-          <div className="bg-white/70 dark:bg-stone-900/70 p-5 rounded-[24px] border border-stone-200/50 dark:border-stone-800/50 shadow-sm space-y-6 transition-colors backdrop-blur-sm">
+          <div className="space-y-5 rounded-xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:border-white/[0.07] dark:bg-stone-900/85">
             <section className="space-y-3">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-1 h-4 bg-indigo-500 rounded-full"></div>
-                <h3 className="text-[9px] font-black text-stone-900 dark:text-stone-100 uppercase tracking-[0.2em]">Notification Sounds</h3>
+              <div className="mb-1 border-b border-stone-100 pb-2.5 dark:border-white/[0.06]">
+                <h3 className="section-label">Notification sounds</h3>
               </div>
 
-              <div className="p-3 bg-stone-50 dark:bg-stone-950 rounded-xl border border-stone-100 dark:border-stone-800 flex items-center justify-between transition-colors">
-                <div>
-                  <h4 className="text-[10px] font-black text-stone-800 dark:text-stone-200 uppercase tracking-tight">Chime Audio Alerts</h4>
-                  <p className="text-[8px] text-stone-500 dark:text-stone-400 font-medium italic">Play sound on new notifications</p>
-                </div>
-                <button 
-                  onClick={() => onChimeEnabledToggle(!chimeEnabled)}
-                  className={`w-12 h-6 rounded-full transition-all relative ${chimeEnabled ? 'bg-indigo-500' : 'bg-stone-200 dark:bg-stone-800'}`}
-                >
-                  <div className={`absolute top-1 w-4 h-4 rounded-full transition-all flex items-center justify-center ${chimeEnabled ? 'left-7 bg-white shadow-sm' : 'left-1 bg-white shadow-sm'}`}>
-                    {chimeEnabled ? <Volume2 size={10} className="text-indigo-500" /> : <VolumeX size={10} className="text-stone-400" />}
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-stone-200/70 bg-stone-50/60 px-4 py-3 transition-colors dark:border-white/[0.06] dark:bg-white/[0.03]">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-stone-500 shadow-sm dark:bg-white/10 dark:text-stone-300">
+                    {chimeEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+                  </span>
+                  <div>
+                    <h4 className="text-[13px] font-medium text-stone-900 dark:text-stone-100">Chime on new requests</h4>
+                    <p className="text-[11px] text-stone-500 dark:text-stone-400">A soft tone plays when a request needs you</p>
                   </div>
-                </button>
+                </div>
+                <Switch checked={chimeEnabled} onChange={(next) => onChimeEnabledToggle(next)} label="Notification chime" />
               </div>
 
               {chimeEnabled && (
-                <div className="space-y-3.5 p-3 bg-stone-50 dark:bg-stone-950/40 rounded-xl border border-stone-100 dark:border-stone-900/60 transition-all animate-in slide-in-from-top-2 duration-300">
+                <div className="space-y-3.5 rounded-xl border border-stone-200/70 bg-stone-50/60 p-3.5 animate-in slide-in-from-top-1 duration-200 dark:border-white/[0.06] dark:bg-white/[0.02]">
                   <div>
-                    <label className="block text-[8px] font-black text-stone-400 uppercase mb-1 ml-1 tracking-wider">Chime Tone Style</label>
+                    <label className="mb-1 ml-0.5 block text-[11px] font-medium text-stone-500 dark:text-stone-400">Chime Tone Style</label>
                     <div className="grid grid-cols-2 gap-1.5">
                       {(['bell', 'executive', 'marimba', 'ping'] as const).map((type) => {
                         const labels: Record<string, string> = {
-                          bell: '🛎️ Concierge Bell',
-                          executive: '✨ Luxe Chime',
-                          marimba: '🎵 Marimba Trio',
-                          ping: '🔈 Minimal Ping'
+                          bell: 'Concierge bell',
+                          executive: 'Luxe chime',
+                          marimba: 'Marimba trio',
+                          ping: 'Minimal ping'
                         };
                         return (
                           <button
                             key={type}
                             type="button"
                             onClick={() => onChimeTypeChange(type)}
-                            className={`py-2 px-2.5 rounded-lg text-[9px] font-black uppercase tracking-wider border transition-all text-left flex items-center justify-between ${
+                            className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left text-[11px] font-medium transition-colors ${
                               chimeType === type
-                                ? 'bg-white dark:bg-stone-900 border-indigo-500 text-stone-900 dark:text-indigo-400 shadow-sm'
-                                : 'bg-stone-100/60 dark:bg-stone-900/40 border-transparent text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-900'
+                                ? 'border-maroon-bg/30 bg-white text-stone-900 shadow-sm dark:border-gold-bg/30 dark:bg-white/10 dark:text-stone-100'
+                                : 'border-transparent bg-stone-100/70 text-stone-500 hover:bg-stone-100 dark:bg-white/[0.04] dark:text-stone-400 dark:hover:bg-white/[0.07]'
                             }`}
                           >
                             <span>{labels[type]}</span>
-                            {chimeType === type && <Check size={10} className="text-indigo-500 shrink-0" />}
+                            {chimeType === type && <Check size={10} className="shrink-0 text-maroon-bg dark:text-gold-bg" />}
                           </button>
                         );
                       })}
@@ -402,8 +384,8 @@ export default function Settings({
 
                   <div>
                     <div className="flex justify-between items-center mb-1 ml-1">
-                      <label className="block text-[8px] font-black text-stone-400 uppercase tracking-wider">Chime Volume</label>
-                      <span className="text-[8px] font-black text-stone-400 uppercase">{Math.round(chimeVolume * 100)}%</span>
+                      <label className="block text-[11px] font-medium text-stone-500 dark:text-stone-400">Chime volume</label>
+                      <span className="font-mono text-[10px] text-stone-400">{Math.round(chimeVolume * 100)}%</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <VolumeX size={11} className="text-stone-400" />
@@ -414,7 +396,7 @@ export default function Settings({
                         step="0.05"
                         value={chimeVolume}
                         onChange={e => onChimeVolumeChange(parseFloat(e.target.value))}
-                        className="flex-1 accent-indigo-500 h-1 bg-stone-200 dark:bg-stone-800 rounded-lg appearance-none cursor-pointer"
+                        className="h-1 flex-1 cursor-pointer appearance-none rounded-lg bg-stone-200 accent-maroon-bg dark:bg-white/15"
                       />
                       <Volume2 size={11} className="text-stone-400" />
                     </div>
@@ -426,9 +408,9 @@ export default function Settings({
                       playNotificationChime(chimeType, chimeVolume);
                       toast.success('Notification chime tested!');
                     }}
-                    className="w-full py-2 bg-indigo-500 text-white rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-indigo-600 transition-all flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98]"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-stone-200 bg-white py-2 text-[11px] font-semibold text-stone-700 transition-colors hover:bg-stone-50 active:scale-[0.99] dark:border-white/10 dark:bg-white/[0.05] dark:text-stone-200 dark:hover:bg-white/10"
                   >
-                    <Play size={10} className="fill-current" /> Test Notification Sound
+                    <Play size={10} className="fill-current" /> Play test chime
                   </button>
                 </div>
               )}
@@ -437,23 +419,23 @@ export default function Settings({
 
           {/* Department Security & Password */}
           {defaultDept && (
-            <div className="bg-white/70 dark:bg-stone-900/70 p-5 rounded-[24px] border border-stone-200/50 dark:border-stone-800/50 shadow-sm space-y-6 transition-colors backdrop-blur-sm">
+            <div className="space-y-5 rounded-xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:border-white/[0.07] dark:bg-stone-900/85">
               <section className="space-y-3">
                 <div className="flex items-center gap-2 mb-1">
                   <div className="w-1 h-4 bg-red-500 rounded-full"></div>
-                  <h3 className="text-[9px] font-black text-stone-900 dark:text-stone-100 uppercase tracking-[0.2em]">Security</h3>
+                  <h3 className="section-label">Security</h3>
                 </div>
 
                 <div className="p-3 bg-stone-50 dark:bg-stone-950 rounded-xl border border-stone-100 dark:border-stone-800 space-y-3">
                   <div>
-                    <h4 className="text-[10px] font-black text-stone-800 dark:text-stone-200 uppercase tracking-tight">Change Department Password</h4>
-                    <p className="text-[8px] text-stone-500 dark:text-stone-400 font-medium italic">Update access token for {defaultDept}</p>
+                    <h4 className="text-[10px] font-extrabold text-stone-800 dark:text-stone-200 uppercase tracking-tight">Change Department Password</h4>
+                    <p className="text-[10px] text-stone-500 dark:text-stone-400 font-medium italic">Update access token for {defaultDept}</p>
                   </div>
 
                   <form onSubmit={handleChangeDeptPassword} className="space-y-2.5">
                     {hasDeptPassword && (
                       <div>
-                        <label className="block text-[8px] font-black text-stone-400 uppercase mb-1 ml-1 tracking-wider">Current Password</label>
+                        <label className="mb-1 ml-0.5 block text-[11px] font-medium text-stone-500 dark:text-stone-400">Current Password</label>
                         <div className="relative">
                           <input 
                             required
@@ -475,7 +457,7 @@ export default function Settings({
                     )}
 
                     <div>
-                      <label className="block text-[8px] font-black text-stone-400 uppercase mb-1 ml-1 tracking-wider">New Password</label>
+                      <label className="mb-1 ml-0.5 block text-[11px] font-medium text-stone-500 dark:text-stone-400">New Password</label>
                       <div className="relative">
                         <input 
                           required
@@ -496,7 +478,7 @@ export default function Settings({
                     </div>
 
                     <div>
-                      <label className="block text-[8px] font-black text-stone-400 uppercase mb-1 ml-1 tracking-wider">Confirm New Password</label>
+                      <label className="mb-1 ml-0.5 block text-[11px] font-medium text-stone-500 dark:text-stone-400">Confirm New Password</label>
                       <div className="relative">
                         <input 
                           required
@@ -519,9 +501,9 @@ export default function Settings({
                     <button 
                       type="submit"
                       disabled={isUpdatingPassword}
-                      className="w-full py-2 bg-indigo-500 text-white rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-indigo-600 transition-all flex items-center justify-center gap-1.5 shadow-md disabled:opacity-50 active:scale-[0.98]"
+                      className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-maroon-bg py-2.5 text-[11px] font-semibold text-[#f2dd9b] transition-colors hover:bg-[#5d0606] disabled:opacity-50 active:scale-[0.99]"
                     >
-                      {isUpdatingPassword ? <RefreshCw size={10} className="animate-spin" /> : <Lock size={10} />} Update Password
+                      {isUpdatingPassword ? <RefreshCw size={11} className="animate-spin" /> : <Lock size={11} />} Update password
                     </button>
                   </form>
                 </div>
@@ -536,30 +518,30 @@ export default function Settings({
         <div className="max-w-2xl mx-auto space-y-4">
           {verifyingAction && (
             <div className="animate-in zoom-in-95 fade-in duration-300">
-              <form onSubmit={handleVerify} className="space-y-3 p-5 maroon-accent-bg rounded-[24px] gold-text shadow-2xl border border-red-900/10 dark:border-white/5">
+              <form onSubmit={handleVerify} className="space-y-3 rounded-xl border border-maroon-bg/40 bg-[#2d0202] p-5 text-stone-100 shadow-xl">
                 <div className="flex items-center justify-between mb-0.5">
                   <div className="flex items-center gap-1.5">
                     <Lock size={12} />
-                    <span className="text-[9px] font-black uppercase tracking-widest">Verify Admin</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">Verify Admin</span>
                   </div>
                   <button type="button" onClick={() => setVerifyingAction(null)} className="p-1 hover:bg-white/10 rounded-full"><X size={12} /></button>
                 </div>
                 <div className="relative">
                   <KeyRound size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
-                  <input required autoFocus type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="Token..." className="w-full bg-black/30 border border-white/10 pl-9 pr-10 py-2.5 rounded-lg focus:ring-4 focus:ring-gold-text/10 outline-none text-xs font-bold text-white placeholder:text-white/20 transition-all" />
+                  <input required autoFocus type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="Token..."  className="w-full bg-black/30 border border-white/10 pl-9 pr-10 py-2.5 rounded-lg focus:ring-4 focus:ring-gold-text/10 outline-none text-xs font-bold text-white placeholder:text-white/20 transition-all" />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white">{showPassword ? <EyeOff size={14} /> : <Eye size={14} />}</button>
                 </div>
-                <button type="submit" className="w-full py-2.5 gold-bg text-red-950 rounded-lg font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all shadow-lg">Authorize</button>
+                <button type="submit" className="w-full rounded-lg bg-gold-bg py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#2d0202] transition-all hover:brightness-105 active:scale-[0.99]">Authorize</button>
               </form>
             </div>
           )}
 
           {feedback && (
-            <div className={`p-4 rounded-[20px] flex items-center gap-3 animate-in slide-in-from-bottom-1 duration-300 ${feedback.type === 'success' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-100 dark:border-green-900/50 shadow-lg' : 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-100 dark:border-red-900/50 shadow-lg'}`}>
+            <div className={`p-4 rounded-xl flex items-center gap-3 animate-in slide-in-from-bottom-1 duration-300 ${feedback.type === 'success' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-100 dark:border-green-900/50 shadow-lg' : 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-100 dark:border-red-900/50 shadow-lg'}`}>
               <div className={`p-1.5 rounded-lg ${feedback.type === 'success' ? 'bg-green-100 dark:bg-green-900/50' : 'bg-red-100 dark:bg-red-900/50'}`}>
                 {feedback.type === 'success' ? <ShieldCheck size={16} /> : <ShieldAlert size={16} />}
               </div>
-              <span className="text-[10px] font-black uppercase tracking-widest">{feedback.message}</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">{feedback.message}</span>
             </div>
           )}
         </div>

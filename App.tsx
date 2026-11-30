@@ -47,43 +47,39 @@ const queryClient = new QueryClient();
 
 type View = 'dashboard' | 'requisitions' | 'print-studio' | 'new-request' | 'inventory' | 'department-head' | 'settings';
 
-const LoadingScreen = () => (
-  <div className="fixed inset-0 z-[100] bg-[#1a0000] flex flex-col items-center justify-center overflow-hidden">
-    {/* Atmospheric Background */}
-    <div className="absolute inset-0 overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-maroon-bg opacity-20 blur-[120px] rounded-full"></div>
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 pointer-events-none"></div>
-    </div>
+const LoadingScreen = ({ message = 'Preparing your workspace' }: { message?: string }) => (
+  <div
+    className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#140303]"
+    role="status"
+    aria-live="polite"
+  >
+    {/* Single soft light source — no competing blur orbs */}
+    <div
+      className="pointer-events-none absolute inset-0"
+      style={{
+        background:
+          'radial-gradient(60% 50% at 50% 38%, rgba(120, 14, 14, 0.55) 0%, rgba(20, 3, 3, 0) 70%)',
+      }}
+      aria-hidden="true"
+    />
 
-    {/* Luxury Flourish Container */}
-    <div className="relative group animate-flourish">
-      <div className="absolute inset-0 bg-gold-bg/10 blur-[60px] rounded-full scale-125 group-hover:bg-gold-bg/20 transition-all duration-1000"></div>
-      <div className="relative transform transition-all duration-1000 animate-pulse">
+    <div className="relative animate-flourish">
+      <div className="scale-110">
         <SunlightTextLogo light />
       </div>
     </div>
-    
-    <div className="mt-20 flex flex-col items-center gap-8 min-h-[140px] z-10">
-      <div className="flex flex-col items-center gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-1 h-1 rounded-full gold-bg animate-bounce [animation-delay:-0.3s]"></div>
-          <div className="w-1 h-1 rounded-full gold-bg animate-bounce [animation-delay:-0.15s]"></div>
-          <div className="w-1 h-1 rounded-full gold-bg animate-bounce"></div>
-        </div>
-        <div className="flex flex-col items-center">
-          <p className="text-[11px] font-black uppercase tracking-[0.6em] gold-text opacity-40">System Handshake</p>
-          <p className="text-[8px] font-bold uppercase tracking-[0.3em] text-white/20 mt-2">Connecting Secured Channels</p>
-        </div>
+
+    <div className="relative mt-14 flex w-56 flex-col items-center gap-4">
+      <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+        <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-gold-bg/10 via-gold-bg to-gold-bg/10 animate-[loading-slide_1.4s_ease-in-out_infinite]" />
       </div>
+      <p className="text-[11px] font-medium tracking-[0.16em] text-[#e2c15c]/70 uppercase">{message}</p>
     </div>
 
-    <div className="absolute bottom-12 flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.5em] gold-text opacity-20">
-      <div className="w-8 h-[1px] gold-bg opacity-30"></div>
-      <span className="flex items-center gap-2">
-        <Zap size={12} className="fill-current" />
-        Purchasing Department System
-      </span>
-      <div className="w-8 h-[1px] gold-bg opacity-30"></div>
+    <div className="absolute bottom-10 flex items-center gap-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-[#e2c15c]/30">
+      <span className="h-px w-6 bg-current" aria-hidden="true" />
+      Purchasing Department
+      <span className="h-px w-6 bg-current" aria-hidden="true" />
     </div>
   </div>
 );
@@ -354,6 +350,12 @@ function AppContent() {
     const root = document.documentElement;
     const body = document.body;
 
+    // Compute a readable backdrop once per theme change (titles sit directly on the photo)
+    const dark = isDarkMode;
+    root.style.setProperty('--backdrop-tint', dark
+      ? 'rgba(12, 10, 9, 0.62)'
+      : 'rgba(247, 245, 242, 0.7)');
+
     if (isLightestMode) {
       root.classList.add('lightest-mode');
       body.classList.add('lightest-mode');
@@ -371,7 +373,7 @@ function AppContent() {
       : (bgConfig.bgUrlLight || import.meta.env.VITE_BG_URL_LIGHT || 'https://i.ibb.co/FkH6MZVk/486295351-1190977103027465-6274870662942126036-n-1.jpg');
 
     if (bgUrl) {
-      const tint = isDarkMode ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.0)';
+      const tint = dark ? 'rgba(0, 0, 0, 0.45)' : 'rgba(255, 255, 255, 0.12)';
       body.style.backgroundImage = `linear-gradient(${tint}, ${tint}), url(${bgUrl})`;
       body.style.backgroundColor = 'transparent';
       body.style.backgroundSize = 'cover';
@@ -614,20 +616,25 @@ function AppContent() {
 
   if (error) {
     return (
-      <div className="fixed inset-0 z-[100] bg-[#1a0000] flex flex-col items-center justify-center p-6 text-center">
-        <AlertTriangle size={48} className="text-red-500 mb-4" />
-        <h2 className="text-xl font-bold text-white mb-2">Database Connection Error</h2>
-        <p className="text-stone-300 max-w-md">
-          {error.message === 'Failed to fetch' 
-            ? 'Unable to connect to the database. Please check your internet connection or database configuration.' 
-            : error.message}
-        </p>
-        <button 
-          onClick={() => handleCloudSync()}
-          className="mt-6 px-4 py-2 bg-gold-bg text-stone-900 font-bold rounded-lg hover:bg-gold-bg/90 transition-colors"
-        >
-          Retry Connection
-        </button>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#140303] p-4 sm:p-6">
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center backdrop-blur-sm" role="alert">
+          <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/15 text-rose-400">
+            <AlertTriangle size={22} />
+          </div>
+          <h2 className="font-serif text-xl text-white">We couldn't reach the database</h2>
+          <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-stone-400">
+            {error.message === 'Failed to fetch' 
+              ? 'The connection timed out. Check the network on this device, then try again — nothing you entered is lost.' 
+              : error.message}
+          </p>
+          <button 
+            onClick={() => handleCloudSync()}
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gold-bg px-5 py-2.5 text-xs font-semibold text-[#2d0202] transition-colors hover:bg-[#d4af37] active:scale-[0.98]"
+          >
+            <RefreshCw size={14} />
+            Retry connection
+          </button>
+        </div>
       </div>
     );
   }
@@ -656,11 +663,11 @@ function AppContent() {
       </AnimatePresence>
 
       {!defaultDept ? (
-        <div className="fixed inset-0 bg-[#1a0000]" /> // Blackout while waiting for LoginGate if isLoading is true initially
+        <div className="fixed inset-0 bg-[#140303]" /> // Blackout while waiting for LoginGate if isLoading is true initially
       ) : (
-        <div className="flex flex-col md:flex-row h-screen bg-transparent dark:bg-stone-950/10 font-sans text-stone-900 dark:text-stone-100 animate-in fade-in duration-500 transition-colors">
+        <div className="flex h-screen flex-col bg-transparent font-sans text-stone-900 transition-colors animate-in fade-in duration-300 dark:bg-stone-950/10 dark:text-stone-100 md:flex-row">
           <Sidebar activeView={activeView} onNavigate={handleNavigate as (view: string) => void} defaultDept={defaultDept} isAdmin={isAdmin} isLightestMode={isLightestMode} />
-          <div className="flex-1 flex flex-col min-w-0 order-first md:order-none">
+          <div className="flex min-w-0 flex-1 flex-col pt-14 md:pt-0">
             <Header
               defaultDept={defaultDept}
               isAdmin={isAdmin}
@@ -680,7 +687,7 @@ function AppContent() {
               isLightestMode={isLightestMode}
               onToggleLightestMode={() => handleToggleLightestMode()}
             />
-            <main className="flex-1 overflow-y-auto bg-transparent dark:bg-stone-950/80 p-6 transition-colors">
+            <main className="app-surface flex-1 overflow-y-auto bg-transparent px-4 pb-24 pt-5 transition-colors sm:px-6 md:px-8 md:pb-8 md:pt-7 dark:bg-stone-950/30">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeView}
@@ -792,22 +799,22 @@ function AppContent() {
           {/* Unsaved Changes Confirmation Modal */}
           {pendingView && (
             <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-in fade-in duration-300">
-              <div className="bg-white/80 dark:bg-stone-900/80 backdrop-blur-md w-full max-w-sm rounded-[32px] overflow-hidden shadow-2xl border border-stone-100/50 dark:border-stone-800/50 animate-in zoom-in-95 duration-300">
-                <div className="p-8 text-center">
-                  <div className="w-16 h-16 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <AlertTriangle size={32} />
+              <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-2xl animate-in zoom-in-95 duration-200 dark:border-white/[0.08] dark:bg-stone-900">
+                <div className="p-7 text-center">
+                  <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
+                    <AlertTriangle size={22} />
                   </div>
-                  <h3 className="text-xl font-black text-stone-900 dark:text-stone-100 uppercase tracking-tight mb-2">Discard Changes?</h3>
-                  <p className="text-stone-500 dark:text-stone-400 text-xs font-medium leading-relaxed">
-                    You have unsaved changes in your requisition form. Leaving will delete any uploaded file and reset all filled details.
+                  <h3 className="font-serif text-xl text-stone-900 dark:text-stone-100">Discard this draft?</h3>
+                  <p className="mx-auto mt-2 max-w-[19rem] text-[13px] leading-relaxed text-stone-500 dark:text-stone-400">
+                    Your requisition has unsaved changes. Leaving now removes the uploaded file and every item you added.
                   </p>
                 </div>
-                <div className="flex border-t border-stone-100 dark:border-stone-800">
+                <div className="flex border-t border-stone-100 dark:border-white/[0.06]">
                   <button 
                     onClick={() => setPendingView(null)}
-                    className="flex-1 py-5 text-stone-500 dark:text-stone-400 text-[10px] font-black uppercase tracking-widest hover:bg-stone-50 dark:hover:bg-stone-800/50 transition-colors border-r border-stone-100 dark:border-stone-800 outline-none"
+                    className="flex-1 border-r border-stone-100 py-4 text-xs font-semibold text-stone-600 transition-colors hover:bg-stone-50 dark:border-white/[0.06] dark:text-stone-300 dark:hover:bg-white/[0.04]"
                   >
-                    Keep Editing
+                    Keep editing
                   </button>
                   <button 
                     onClick={async () => {
@@ -824,9 +831,9 @@ function AppContent() {
                       setActiveView(pendingView);
                       setPendingView(null);
                     }}
-                    className="flex-1 py-5 text-red-600 dark:text-red-400 text-[10px] font-black uppercase tracking-widest hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors flex items-center justify-center gap-2 outline-none font-bold"
+                    className="flex flex-1 items-center justify-center gap-1.5 py-4 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
                   >
-                    Discard & Leave
+                    Discard &amp; leave
                   </button>
                 </div>
               </div>

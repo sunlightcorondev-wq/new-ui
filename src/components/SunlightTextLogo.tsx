@@ -19,7 +19,7 @@ export const SunlightTextLogo = ({ light = false, collapsed = false, isMobile = 
           Sunlight
         </span>
         <span className={`logo-hotel uppercase transition-all duration-500 whitespace-nowrap ${subtextColor} ${
-          isMobile ? 'text-[7px] -mt-1' : (collapsed ? 'text-[5px] tracking-[0.2em] -mt-1' : 'text-[10px] -mt-1 tracking-[0.4em]')
+          isMobile ? 'text-[7px] -mt-1' : (collapsed ? 'text-[5px] tracking-[0.2em] -mt-1' : 'text-[10px] -mt-1 tracking-[0.24em]')
         }`}>
           Hotel, Coron
         </span>

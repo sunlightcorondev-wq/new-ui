@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, ClipboardList, Plus, Package, Settings as SettingsIcon, Menu, ChevronLeft, ChevronRight, Users, Printer } from 'lucide-react';
+import { LayoutDashboard, ClipboardList, Plus, Package, Settings as SettingsIcon, Menu, ChevronLeft, ChevronRight, Users, X } from 'lucide-react';
 import { SunlightTextLogo } from './SunlightTextLogo';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { getBucketUsage } from '../../services/supabaseService';
 
 interface SidebarProps {
@@ -12,11 +12,28 @@ interface SidebarProps {
   isLightestMode?: boolean;
 }
 
+const SIDEBAR_PREF_KEY = 'sunlight_sidebar_collapsed';
+
 const Sidebar: React.FC<SidebarProps> = ({ activeView, onNavigate, defaultDept, isAdmin, isLightestMode = false }) => {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_PREF_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [usageBytes, setUsageBytes] = useState<number>(0);
 
   const isUserAdmin = isAdmin ?? (defaultDept === 'Purchasing' || defaultDept === 'Admin');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_PREF_KEY, String(isCollapsed));
+    } catch {
+      /* storage can be unavailable in private mode — the rail still works */
+    }
+  }, [isCollapsed]);
 
   useEffect(() => {
     if (defaultDept === 'Purchasing') {
@@ -47,76 +64,226 @@ const Sidebar: React.FC<SidebarProps> = ({ activeView, onNavigate, defaultDept, 
     { id: 'settings', icon: SettingsIcon, label: 'Settings' },
   ];
 
-  return (
-    <aside 
-      className={`bg-stone-950/80 dark:bg-stone-950/80 text-white border-r border-stone-800 flex flex-row md:flex-col py-2 md:py-4 shadow-2xl z-20 transition-all duration-300 fixed md:relative bottom-0 left-0 right-0 md:w-64 md:h-full md:bottom-auto md:left-auto md:right-auto ${
-        isCollapsed ? 'md:w-20' : 'md:w-64'
-      }`}
-    >
-      <button 
-        onClick={() => setIsCollapsed(!isCollapsed)}
-        className="hidden md:flex absolute -right-3 top-8 w-6 h-6 bg-stone-800 rounded-full items-center justify-center text-stone-400 hover:text-white border border-stone-700 z-50 transition-colors"
-      >
-        {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-      </button>
+  const handleNavigate = (view: string) => {
+    onNavigate(view);
+    setIsMobileMenuOpen(false);
+  };
 
-      <div className="hidden md:flex h-24 items-center justify-center md:px-4 mb-6">
-        <div className={isCollapsed ? 'block' : 'md:hidden'}><SunlightTextLogo isMobile /></div>
-        <div className={isCollapsed ? 'hidden' : 'hidden md:block'}><SunlightTextLogo light collapsed={false} /></div>
-      </div>
-      
-      <nav className="flex-1 flex flex-row md:flex-col justify-around md:justify-start gap-2 px-2 md:px-4">
-        {navItems.map(item => (
-          <button
-            key={item.id}
-            onClick={() => onNavigate(item.id)}
-            className={`flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 p-2 md:p-3 rounded-xl transition-colors duration-200 relative group ${
-              activeView === item.id 
-                ? 'text-gold-text' 
-                : 'text-stone-400 hover:bg-stone-900 dark:hover:bg-stone-900 hover:text-stone-100'
-            }`}
-            aria-label={item.label}
-            title={isCollapsed ? item.label : undefined}
-          >
-            {activeView === item.id && (
-              isLightestMode ? (
-                <div className="absolute inset-0 bg-maroon-bg dark:bg-maroon-900 rounded-xl" />
-              ) : (
-                <motion.div 
-                  layoutId="active-nav"
-                  className="absolute inset-0 bg-maroon-bg dark:bg-maroon-900 rounded-xl"
-                  initial={false}
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                />
-              )
-            )}
-            
-            <div className="relative z-10 flex flex-col md:flex-row items-center gap-1 md:gap-3 w-full justify-center md:justify-start">
-              <item.icon size={20} className={activeView === item.id ? 'text-gold-text' : ''} />
-              <span className={`font-medium text-[10px] md:text-sm whitespace-nowrap transition-opacity duration-200 ${
-                isCollapsed ? 'hidden' : 'hidden md:inline'
-              }`}>
-                {item.label}
-              </span>
-            </div>
-          </button>
-        ))}
-        {defaultDept === 'Purchasing' && !isCollapsed && (
-          <div className={`mt-auto pt-4 border-t border-stone-800 ${isCollapsed ? 'hidden' : 'hidden md:flex flex-col gap-2 px-3'}`}>
-            <div className="w-full flex justify-between text-[10px] text-stone-500 uppercase tracking-wider">
-              <span>Storage</span>
-              <span>{percentage.toFixed(1)}%</span>
-            </div>
-            <div className="w-full h-1 bg-stone-800 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-emerald-500 transition-all duration-500" 
-                style={{ width: `${percentage}%` }}
-              ></div>
-            </div>
-          </div>
+  const NavButton = ({ item }: { item: typeof navItems[number] }) => {
+    const isActive = activeView === item.id;
+    const Icon = item.icon;
+    return (
+      <button
+        onClick={() => handleNavigate(item.id)}
+        aria-label={item.label}
+        aria-current={isActive ? 'page' : undefined}
+        title={isCollapsed ? item.label : undefined}
+        className={`relative flex items-center gap-3 rounded-xl transition-colors duration-200 group outline-none focus-visible:ring-2 focus-visible:ring-gold-bg/60 ${
+          isCollapsed ? 'justify-center px-0 py-3' : 'px-3 py-2.5 w-full'
+        } ${
+          isActive
+            ? 'text-[#f2dd9b]'
+            : 'text-stone-400 hover:text-stone-100 hover:bg-white/[0.06]'
+        }`}
+      >
+        {isActive && (
+          isLightestMode ? (
+            <div className="absolute inset-0 bg-maroon-bg rounded-xl" />
+          ) : (
+            <motion.div
+              layoutId="active-nav"
+              className="absolute inset-0 rounded-xl bg-gradient-to-r from-maroon-bg to-[#5d0606] ring-1 ring-inset ring-white/10 shadow-[0_6px_18px_-12px_rgba(74,4,4,0.9)]"
+              initial={false}
+              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+            />
+          )
         )}
+        <Icon
+          size={19}
+          strokeWidth={isActive ? 2.2 : 1.8}
+          className={`relative z-10 shrink-0 transition-colors ${isActive ? 'text-gold-bg' : 'group-hover:text-stone-200'}`}
+        />
+        {!isCollapsed && (
+          <span className={`relative z-10 text-[13px] tracking-tight whitespace-nowrap ${isActive ? 'font-semibold' : 'font-medium'}`}>
+            {item.label}
+          </span>
+        )}
+        {isActive && !isCollapsed && (
+          <span className="relative z-10 ml-auto h-1.5 w-1.5 rounded-full bg-gold-bg" aria-hidden="true" />
+        )}
+      </button>
+    );
+  };
+
+  const StorageMeter = ({ compact = false }: { compact?: boolean }) => {
+    if (defaultDept !== 'Purchasing' || compact) return null;
+    const low = percentage >= 85;
+    return (
+      <div className={`${isCollapsed ? 'hidden' : 'mt-auto pt-4'} px-1`}>
+        <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-500">Attachment storage</span>
+            <span className={`font-mono text-[10px] font-semibold ${low ? 'text-rose-400' : 'text-stone-400'}`}>
+              {percentage.toFixed(1)}%
+            </span>
+          </div>
+          <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+            <div
+              className={`h-full rounded-full transition-[width] duration-700 ease-out ${low ? 'bg-rose-500' : 'bg-emerald-500'}`}
+              style={{ width: `${Math.max(percentage, 1.5)}%` }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      {/* ============ DESKTOP RAIL ============ */}
+      <aside
+        className={`hidden md:flex md:flex-col bg-[#140303] dark:bg-[#0f0505] text-white border-r border-black/40 relative z-30 transition-[width] duration-300 ease-out ${
+          isCollapsed ? 'md:w-[76px]' : 'md:w-[248px]'
+        }`}
+        style={{ backgroundImage: 'radial-gradient(120% 60% at 0% 0%, rgba(120, 12, 12, 0.35) 0%, rgba(20, 3, 3, 0) 60%)' }}
+      >
+        <button
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          aria-label={isCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+          className="absolute -right-3 top-7 z-50 flex h-6 w-6 items-center justify-center rounded-full border border-stone-700 bg-stone-900 text-stone-400 shadow-lg transition-colors hover:border-gold-bg/40 hover:text-gold-bg"
+        >
+          {isCollapsed ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
+        </button>
+
+        {/* Wordmark */}
+        <div className={`flex items-center ${isCollapsed ? 'justify-center py-7' : 'justify-start px-5 pt-8 pb-7'}`}>
+          <div className={isCollapsed ? 'scale-[0.72]' : ''}>
+            <SunlightTextLogo light collapsed={false} />
+          </div>
+        </div>
+
+        <nav className={`flex flex-1 flex-col gap-1 ${isCollapsed ? 'px-2.5' : 'px-3'}`} aria-label="Primary">
+          {!isCollapsed && (
+            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-600">Workspace</p>
+          )}
+          {navItems.map(item => (
+            <NavButton key={item.id} item={item} />
+          ))}
+          <StorageMeter />
+        </nav>
+
+        <div className={`border-t border-white/[0.06] py-4 ${isCollapsed ? 'px-2.5' : 'px-5'}`}>
+          <div className={`flex items-center gap-2.5 ${isCollapsed ? 'justify-center' : ''}`}>
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gold-bg/25 bg-gold-bg/10 font-serif text-[13px] font-semibold text-[#e9cf86]">
+              {defaultDept ? defaultDept.slice(0, 1).toUpperCase() : 'S'}
+            </div>
+            {!isCollapsed && (
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-stone-200">{defaultDept || 'Signed out'}</p>
+                <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-stone-500">
+                  {isUserAdmin ? 'Purchasing · Admin' : 'Department staff'}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* ============ MOBILE: TOP BAR + DOCK ============ */}
+      <div className="md:hidden fixed top-0 inset-x-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-black/40 bg-[#140303]/95 px-4 backdrop-blur-md">
+        <div className="flex items-center gap-2.5">
+          <div className="scale-[0.62] origin-left">
+            <SunlightTextLogo light />
+          </div>
+        </div>
+        <button
+          onClick={() => setIsMobileMenuOpen(true)}
+          aria-label="Open navigation menu"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-stone-300 active:scale-95 transition-transform"
+        >
+          <Menu size={18} />
+        </button>
+      </div>
+
+      {/* Mobile sheet with the full labelled navigation */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="md:hidden fixed inset-0 z-[70] bg-stone-950/70 backdrop-blur-sm"
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
+            <motion.div
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 24, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+              onClick={(e) => e.stopPropagation()}
+              className="absolute inset-x-3 bottom-3 rounded-2xl border border-white/10 bg-[#140303] p-4 text-white shadow-2xl"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-500">Navigate</p>
+                <button
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 hover:bg-white/5"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {navItems.map(item => {
+                  const Icon = item.icon;
+                  const isActive = activeView === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleNavigate(item.id)}
+                      className={`flex items-center gap-2.5 rounded-xl px-3 py-3 text-left text-xs font-semibold transition-colors ${
+                        isActive ? 'bg-maroon-bg text-[#f2dd9b] ring-1 ring-inset ring-gold-bg/25' : 'text-stone-300 hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      <Icon size={16} className={isActive ? 'text-gold-bg' : 'text-stone-500'} />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Bottom dock — four thumb-reach destinations */}
+      <nav
+        className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-black/50 bg-[#140303]/97 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+        aria-label="Primary mobile"
+      >
+        <div className="flex items-stretch justify-around px-1">
+          {navItems.filter(i => ['dashboard', 'requisitions', 'new-request', 'inventory'].includes(i.id)).map(item => {
+            const Icon = item.icon;
+            const isActive = activeView === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleNavigate(item.id)}
+                aria-label={item.label}
+                aria-current={isActive ? 'page' : undefined}
+                className="relative flex min-w-[64px] flex-1 flex-col items-center gap-1 py-2.5 active:scale-95 transition-transform"
+              >
+                {isActive && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-gold-bg" aria-hidden="true" />}
+                <Icon size={20} strokeWidth={isActive ? 2.3 : 1.8} className={isActive ? 'text-gold-bg' : 'text-stone-500'} />
+                <span className={`text-[10px] tracking-tight ${isActive ? 'font-semibold text-[#f2dd9b]' : 'font-medium text-stone-500'}`}>
+                  {item.label === 'Dept Inventory' ? 'Inventory' : item.label === 'New Request' ? 'New' : item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
-    </aside>
+    </>
   );
 };
 

@@ -558,9 +558,9 @@ export default function MasterRequestedItemsModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[130] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[130] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-stone-950/60 backdrop-blur-md animate-in fade-in duration-200">
       <div 
-        className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 font-sans"
+        className="bg-white dark:bg-stone-900 border border-stone-200/80 rounded-2xl shadow-[0_30px_80px_-30px_rgba(28,25,23,0.45)] dark:border-white/[0.08] w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 font-sans"
         role="dialog"
         aria-modal="true"
         aria-labelledby="master-items-title"
@@ -573,10 +573,10 @@ export default function MasterRequestedItemsModal({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 id="master-items-title" className="text-base sm:text-lg font-black text-stone-900 dark:text-stone-100 uppercase tracking-tight">
+                <h2 id="master-items-title" className="text-base sm:text-lg font-extrabold text-stone-900 dark:text-stone-100 uppercase tracking-tight">
                   Master Requested Items Spreadsheet
                 </h2>
-                <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                   {masterItems.length} Unique Items
                 </span>
               </div>
@@ -639,7 +639,7 @@ export default function MasterRequestedItemsModal({
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <p className="text-xs font-black text-red-950 dark:text-red-100 uppercase tracking-tight">
+                <p className="text-xs font-extrabold text-red-950 dark:text-red-100 uppercase tracking-tight">
                   Delete All {masterItems.length} Items Listed in Masterlist Spreadsheet?
                 </p>
                 <p className="text-[11px] text-red-700 dark:text-red-300">
@@ -658,7 +658,7 @@ export default function MasterRequestedItemsModal({
               <button
                 type="button"
                 onClick={executeClearMasterList}
-                className="px-4 py-1.5 rounded-xl text-xs font-black text-white bg-red-600 hover:bg-red-700 transition-colors shadow-md flex items-center gap-1.5 cursor-pointer uppercase tracking-wider active:scale-95"
+                className="px-4 py-1.5 rounded-xl text-xs font-extrabold text-white bg-red-600 hover:bg-red-700 transition-colors shadow-md flex items-center gap-1.5 cursor-pointer uppercase tracking-wider active:scale-95"
               >
                 <Trash2 size={13} />
                 <span>Yes, Delete All Masterlist Items</span>
@@ -713,7 +713,7 @@ export default function MasterRequestedItemsModal({
               <button
                 type="button"
                 onClick={() => setSelectedCategory('All')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
                   selectedCategory === 'All'
                     ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-xs'
                     : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 hover:bg-stone-200'
@@ -732,7 +732,7 @@ export default function MasterRequestedItemsModal({
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer border ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer border ${
                       isSelected
                         ? `${catStyle.badgeClass} ring-2 ring-amber-500/30 font-bold shadow-xs`
                         : 'bg-stone-50 dark:bg-stone-800/60 text-stone-600 dark:text-stone-400 border-stone-200 dark:border-stone-700 hover:border-stone-300'
@@ -749,7 +749,7 @@ export default function MasterRequestedItemsModal({
             <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
               <span className="font-bold">{filteredAndSortedItems.length} items shown</span>
               {selectedCount > 0 && (
-                <span className="font-black text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-900">
+                <span className="font-extrabold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-900">
                   {selectedCount} selected
                 </span>
               )}
@@ -761,7 +761,7 @@ export default function MasterRequestedItemsModal({
         {selectedCount > 0 && (
           <div className="px-6 py-3 bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-900/60 flex items-center justify-between flex-wrap gap-3 animate-in slide-in-from-top-2 duration-150">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-amber-600 text-white font-mono font-black text-xs flex items-center justify-center">
+              <span className="w-6 h-6 rounded-lg bg-amber-600 text-white font-mono font-extrabold text-xs flex items-center justify-center">
                 {selectedCount}
               </span>
               <span className="text-xs font-bold text-amber-950 dark:text-amber-200">
@@ -779,7 +779,7 @@ export default function MasterRequestedItemsModal({
               <button
                 type="button"
                 onClick={handleAddSelectedItems}
-                className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center gap-2 cursor-pointer active:scale-95"
+                className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs uppercase tracking-wider transition-all shadow-md flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 <Plus size={14} strokeWidth={3} />
                 <span>Add Selected ({selectedCount}) to Request</span>
@@ -791,7 +791,7 @@ export default function MasterRequestedItemsModal({
         {/* Master Spreadsheet Table */}
         <div className="flex-1 overflow-auto custom-scrollbar bg-stone-50/50 dark:bg-stone-950/40">
           <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-stone-100 dark:bg-stone-900/90 text-stone-600 dark:text-stone-400 font-black uppercase tracking-wider text-[10px] sticky top-0 z-20 border-b border-stone-200 dark:border-stone-800 backdrop-blur-xs">
+            <thead className="bg-stone-100 dark:bg-stone-900/90 text-stone-600 dark:text-stone-400 font-extrabold uppercase tracking-wider text-[10px] sticky top-0 z-20 border-b border-stone-200 dark:border-stone-800 backdrop-blur-xs">
               <tr>
                 <th className="p-3 w-10 text-center">
                   <input
@@ -882,7 +882,7 @@ export default function MasterRequestedItemsModal({
                       <button
                         type="button"
                         onClick={handleRestoreMasterList}
-                        className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-black text-xs uppercase tracking-wider transition-all shadow-md inline-flex items-center gap-2 cursor-pointer active:scale-95"
+                        className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-xs uppercase tracking-wider transition-all shadow-md inline-flex items-center gap-2 cursor-pointer active:scale-95"
                       >
                         <RotateCcw size={14} />
                         <span>Restore Default Masterlist Items ({clearedItemNames.size})</span>
@@ -920,7 +920,7 @@ export default function MasterRequestedItemsModal({
 
                       {/* Category Badge */}
                       <td className="p-3 whitespace-nowrap">
-                        <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase border flex items-center gap-1 w-fit ${catStyle.badgeClass}`}>
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border flex items-center gap-1 w-fit ${catStyle.badgeClass}`}>
                           <span className={`w-1 h-1 rounded-full ${catStyle.dotClass}`} />
                           {item.category}
                         </span>
@@ -938,9 +938,9 @@ export default function MasterRequestedItemsModal({
                         )}
                         {item.recentPrNumbers.length > 0 && (
                           <div className="flex items-center gap-1 mt-1 flex-wrap">
-                            <span className="text-[8px] font-bold text-stone-400 uppercase">PRs:</span>
+                            <span className="text-[10px] font-bold text-stone-400 uppercase">PRs:</span>
                             {item.recentPrNumbers.map(pr => (
-                              <span key={pr} className="text-[8px] font-mono font-bold text-stone-500 bg-stone-100 dark:bg-stone-800 px-1 py-0.2 rounded">
+                              <span key={pr} className="text-[10px] font-mono font-bold text-stone-500 bg-stone-100 dark:bg-stone-800 px-1 py-0.2 rounded">
                                 {pr}
                               </span>
                             ))}
@@ -955,7 +955,7 @@ export default function MasterRequestedItemsModal({
 
                       {/* Times Requested */}
                       <td className="p-3 text-center">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black font-mono bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold font-mono bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                           {item.timesRequested}x
                         </span>
                       </td>
@@ -979,12 +979,12 @@ export default function MasterRequestedItemsModal({
                       <td className="p-3">
                         <div className="flex items-center gap-1 flex-wrap max-w-[200px]">
                           {item.departments.slice(0, 2).map(d => (
-                            <span key={d} className="text-[8px] font-black uppercase px-1.5 py-0.5 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 rounded">
+                            <span key={d} className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 rounded">
                               {d}
                             </span>
                           ))}
                           {item.departments.length > 2 && (
-                            <span className="text-[8px] font-bold text-stone-400" title={item.departments.join(', ')}>
+                            <span className="text-[10px] font-bold text-stone-400" title={item.departments.join(', ')}>
                               +{item.departments.length - 2}
                             </span>
                           )}
@@ -1002,7 +1002,7 @@ export default function MasterRequestedItemsModal({
                           <button
                             type="button"
                             onClick={() => handleUseItemInRequest(item, itemQty)}
-                            className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500 dark:bg-amber-400/10 dark:hover:bg-amber-400 text-amber-700 hover:text-white dark:text-amber-300 dark:hover:text-stone-950 font-black text-[10px] uppercase tracking-wider transition-all flex items-center gap-1 shadow-2xs active:scale-95 cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500 dark:bg-amber-400/10 dark:hover:bg-amber-400 text-amber-700 hover:text-white dark:text-amber-300 dark:hover:text-stone-950 font-extrabold text-[10px] uppercase tracking-wider transition-all flex items-center gap-1 shadow-2xs active:scale-95 cursor-pointer"
                             title="Select and add this item to your current request"
                           >
                             <Plus size={12} strokeWidth={3} />
@@ -1030,13 +1030,13 @@ export default function MasterRequestedItemsModal({
         {filteredAndSortedItems.length > visibleItems.length && (
           <div className="px-6 py-2.5 bg-amber-500/10 dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between flex-wrap gap-2 text-xs">
             <span className="text-[11px] font-bold text-stone-700 dark:text-stone-300">
-              Showing <span className="font-black text-amber-700 dark:text-amber-400">{visibleItems.length}</span> of <span className="font-black">{filteredAndSortedItems.length}</span> items
+              Showing <span className="font-extrabold text-amber-700 dark:text-amber-400">{visibleItems.length}</span> of <span className="font-extrabold">{filteredAndSortedItems.length}</span> items
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setDisplayLimit(prev => Math.min(filteredAndSortedItems.length, prev + 50))}
-                className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-stone-950 font-black text-[11px] uppercase tracking-wider transition-all shadow-xs cursor-pointer active:scale-95"
+                className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-[11px] uppercase tracking-wider transition-all shadow-xs cursor-pointer active:scale-95"
               >
                 + Load Next 50 Items
               </button>
@@ -1069,7 +1069,7 @@ export default function MasterRequestedItemsModal({
               <button
                 type="button"
                 onClick={handleAddSelectedItems}
-                className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs uppercase tracking-wider transition-all shadow-md flex items-center gap-2 cursor-pointer active:scale-95"
+                className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs uppercase tracking-wider transition-all shadow-md flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 <Check size={14} strokeWidth={3} />
                 <span>Add Selected ({selectedCount}) to Request</span>

@@ -102,6 +102,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sunlight Hotel Requisitions</title>
+    <meta name="description" content="Sunlight Hotel, Coron — Purchasing Department requisition and inventory system.">
+    <meta name="theme-color" content="#4a0404">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script>
@@ -150,7 +152,9 @@
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Great+Vibes&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=JetBrains+Mono:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
     <script>
         // Fix for libraries trying to overwrite window.fetch
         (function() {
@@ -187,6 +191,39 @@
             font-family: 'Playfair Display', serif;
         }
 
+        /* ========================================================= */
+        /* DESIGN TOKENS — single source of truth for the scale        */
+        /* ========================================================= */
+        :root {
+            --brand-maroon: #4a0404;
+            --brand-maroon-deep: #2d0202;
+            --brand-gold: #c5a028;
+            --brand-gold-ink: #8a6a12;   /* gold that stays readable on paper */
+            --brand-gold-on-dark: #e2c15c; /* gold that stays readable on ink */
+            --surface-page-light: #f7f5f2;
+            --surface-page-dark: #0c0a09;
+            --ring-color: rgba(197, 160, 40, 0.45);
+            --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        /* Typography rhythm: long-form text wraps gracefully, numbers stay aligned */
+        p, li, dd, figcaption { text-wrap: pretty; }
+        td, th { font-variant-numeric: tabular-nums; }
+
+        /* Playfair is a display face — keep it from screaming at small sizes */
+        h1, h2, h3 {
+            letter-spacing: -0.01em;
+            text-wrap: balance;
+        }
+
+        /* Monospace is for serials, IDs, quantities and gold accents — not decoration */
+        .font-mono, code, kbd {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-feature-settings: 'zero' 1;
+        }
+
         .maroon-bg { background-color: #4a0404; }
         .maroon-text { color: #4a0404; }
         .maroon-border { border-color: #4a0404; }
@@ -199,6 +236,55 @@
         
         .maroon-accent-bg { background-color: #2d0202; } 
         .dark-gray-bg { background-color: #1c1917; } /* stone-900 */
+
+        /* Gold used as TEXT has to carry meaning, not decoration */
+        .gold-text { color: var(--brand-gold-ink); }
+        .dark .gold-text,
+        .bg-maroon-bg.gold-text,
+        .maroon-bg.gold-text,
+        .maroon-accent-bg.gold-text,
+        .bg-stone-800.gold-text,
+        .bg-stone-900.gold-text,
+        .bg-stone-950.gold-text { color: var(--brand-gold-on-dark); }
+        .logo-sunlight.gold-text { color: #e9cf86; }
+        .logo-hotel.gold-text { color: #e9cf86; }
+        .logo-hotel.maroon-text { color: #6b0a0a; }
+
+        /* Section label — replaces the [9px] + coloured bar + letterspacing stack */
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #78716c;
+        }
+        .dark .section-label { color: #a1a1aa; }
+
+        /* Focus: one visible, brand-consistent ring for every interactive element */
+        :where(a, button, [role="button"], select, input, textarea, summary):focus-visible {
+            outline: 2px solid var(--ring-color);
+            outline-offset: 2px;
+            border-radius: 10px;
+        }
+        input:focus-visible, textarea:focus-visible, select:focus-visible {
+            box-shadow: 0 0 0 4px rgba(197, 160, 40, 0.14);
+        }
+
+        /* Quiet native controls inside dark surfaces */
+        select option { background-color: #ffffff; color: #1c1917; }
+        .dark select option { background-color: #18181b; color: #f4f4f5; }
+
+        ::selection { background: rgba(197, 160, 40, 0.28); }
+
+        /* Reduced motion — the app is used on tablets, respect the OS setting */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
 
         /* Dark Mode Overrides */
         .dark body {
@@ -277,21 +363,36 @@
             transition-duration: 150ms;
         }
 
-        /* Glass Morphism Effect */
+        /* Glass Morphism Effect — restrained: a paper-thin scrim, not a crystal */
         .glass-effect {
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-top: 1px solid rgba(255, 255, 255, 0.4);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px) saturate(1.05);
+            -webkit-backdrop-filter: blur(14px) saturate(1.05);
+            border: 1px solid rgba(28, 25, 23, 0.08);
+            box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px -16px rgba(28, 25, 23, 0.18);
         }
         .dark .glass-effect {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-top: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+            background: rgba(24, 24, 27, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -18px rgba(0, 0, 0, 0.7);
         }
+
+        /* Zebra rows for the dense data tables — improves scanning without adding lines */
+        .table-zebra tbody tr:nth-child(even) { background-color: rgba(28, 25, 23, 0.022); }
+        .dark .table-zebra tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.022); }
+
+        /* A stable page shell: every view shares the same gutter + max width */
+        .view-shell {
+            max-width: 1600px;
+            margin-inline: auto;
+            padding-bottom: 1.5rem;
+        }
+
+        /* Views sit on a quiet scrim so the photo backdrop never fights page titles */
+        .app-surface {
+            background-image: linear-gradient(var(--backdrop-tint, rgba(247, 245, 242, 0.7)), var(--backdrop-tint, rgba(247, 245, 242, 0.7)));
+        }
+        .lightest-mode .app-surface { background-image: none !important; }
 
         /* ========================================================= */
         /* LIGHTEST MODE (Ultra-Performance for Lenovo Tab M8 HD TB-8505F) */
@@ -396,6 +497,41 @@
         .animate-flourish {
             animation: flourish 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+
+        /* Calm replacements for the loud default animations */
+        @keyframes breathe {
+            0%, 100% { opacity: 0.35; }
+            50% { opacity: 1; }
+        }
+        .animate-breathe { animation: breathe 2.4s ease-in-out infinite; }
+
+        @keyframes loading-slide {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(330%); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -220% 0; }
+            100% { background-position: 220% 0; }
+        }
+        .skeleton {
+            border-radius: 8px;
+            background: linear-gradient(90deg, rgba(28,25,23,0.06) 25%, rgba(28,25,23,0.11) 37%, rgba(28,25,23,0.06) 63%);
+            background-size: 220% 100%;
+            animation: shimmer 1.6s ease-in-out infinite;
+        }
+        .dark .skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.12) 37%, rgba(255,255,255,0.06) 63%);
+            background-size: 220% 100%;
+        }
+
+        /* Buttons share one motion signature */
+        @keyframes press-in {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.985); }
+            100% { transform: scale(1); }
+        }
+        .press:active { animation: press-in 180ms var(--ease-brand); }
 
         /* Protect Printable Voucher from Dark Mode Overrides */
         #printable-area,

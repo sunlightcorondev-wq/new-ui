@@ -19,6 +19,7 @@ import {
 import MasterRequestedItemsModal from './MasterRequestedItemsModal';
 import SmartItemIntakeModal from './SmartItemIntakeModal';
 import { categorizeItemsWithGemini } from '../services/geminiCategoryService';
+import { PageHeader } from '../src/components/PageHeader';
 
 const requisitionSchema = z.object({
   requester: z.string().min(2, "Requester name must be at least 2 characters"),
@@ -903,18 +904,20 @@ const RequisitionForm = React.forwardRef<
   }, [searchQuery, requisitions, allInventory, masterListVersion]);
 
   return (
-    <div className="max-w-[95rem] w-full mx-auto space-y-4 pb-48 animate-in slide-in-from-bottom-4 duration-700">
-      <div className="flex flex-col px-1">
-        <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">Create Request</h2>
-      </div>
+    <div className="view-shell w-full space-y-4 pb-40 animate-in fade-in duration-300">
+      <PageHeader
+        eyebrow="Purchasing · New"
+        title="Create Request"
+        description="Line items, delivery details and attachments — submitted straight to the purchasing queue."
+      />
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white/70 dark:bg-stone-900/70 backdrop-blur-sm glass-effect rounded-[24px] border border-stone-200/50 dark:border-stone-800/50 shadow-sm overflow-hidden transition-colors">
+        <div className="bg-white/90 dark:bg-stone-900/85 backdrop-blur-sm glass-effect rounded-2xl border border-stone-200/50 dark:border-stone-800/50 shadow-sm overflow-hidden transition-colors">
           {/* Top Section: Core Info */}
           <div className="p-4 md:p-6 space-y-4">
             <div className="space-y-3">
               <div>
-                <label className="block text-[8px] font-black text-stone-400 uppercase mb-1 ml-1 tracking-[0.1em]">Staff ID / Name</label>
+                <label className="mb-1.5 ml-0.5 block text-[11px] font-semibold text-stone-500 dark:text-stone-400">Staff ID / Name</label>
                 <input 
                   required
                   type="text" 
@@ -922,7 +925,7 @@ const RequisitionForm = React.forwardRef<
                   onChange={e => setRequester(e.target.value.toUpperCase())}
                   onFocus={handleFocus}
                   list="requester-suggestions"
-                  className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-4 py-2.5 rounded-xl focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 focus:border-maroon-bg/30 dark:focus:border-gold-bg/30 focus:bg-white dark:focus:bg-stone-900 outline-none text-xs font-bold text-stone-900 dark:text-stone-100 transition-all placeholder:text-stone-400 uppercase"
+                  className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[12px] font-medium text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100"
                   placeholder="ENTER STAFF IDENTIFIER"
                 />
                 <datalist id="requester-suggestions">
@@ -935,9 +938,9 @@ const RequisitionForm = React.forwardRef<
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <div className="flex items-center justify-between mb-1 ml-1 flex-wrap gap-1">
-                    <label className="block text-[8px] font-black text-stone-400 uppercase tracking-[0.1em]">Department</label>
+                    <label className="block text-[10px] font-extrabold text-stone-400 uppercase tracking-[0.1em]">Department</label>
                     {department && (
-                      <span className="text-[8px] font-mono font-black px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-300/40 dark:border-amber-700/40">
+                      <span className="text-[10px] font-mono font-extrabold px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-300/40 dark:border-amber-700/40">
                         PR: SGHC {getDepartmentCode(department)}-
                       </span>
                     )}
@@ -947,7 +950,7 @@ const RequisitionForm = React.forwardRef<
                       value={department} 
                       onChange={e => setDepartment(e.target.value as Department)}
                       onFocus={handleFocus}
-                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-4 py-2.5 rounded-xl text-xs font-bold text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 focus:border-maroon-bg/30 dark:focus:border-gold-bg/30 focus:bg-white dark:focus:bg-stone-900 outline-none appearance-none transition-all"
+                      className="w-full cursor-pointer appearance-none rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[12px] font-medium text-stone-900 outline-none transition-colors focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100"
                     >
                       {availableDepartments.map(dept => (
                         <option key={dept} value={dept}>{dept}</option>
@@ -963,12 +966,12 @@ const RequisitionForm = React.forwardRef<
                   )}
                 </div>
                 <div>
-                  <label className="block text-[8px] font-black text-stone-400 uppercase mb-1 ml-1 tracking-[0.1em]">Priority</label>
+                  <label className="mb-1.5 ml-0.5 block text-[11px] font-semibold text-stone-500 dark:text-stone-400">Priority</label>
                   <select 
                     value={remarks} 
                     onChange={e => setRemarks(e.target.value as RemarkType)}
                     onFocus={handleFocus}
-                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-4 py-2.5 rounded-xl text-xs font-bold text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 focus:border-maroon-bg/30 dark:focus:border-gold-bg/30 focus:bg-white dark:focus:bg-stone-900 outline-none appearance-none transition-all"
+                    className="w-full cursor-pointer appearance-none rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[12px] font-medium text-stone-900 outline-none transition-colors focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100"
                   >
                     <option value="Urgent">Urgent</option>
                     <option value="Stock Replenishment">Stock Replenishment</option>
@@ -978,12 +981,12 @@ const RequisitionForm = React.forwardRef<
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[8px] font-black text-stone-400 uppercase mb-1 ml-1 tracking-[0.1em]">PR For</label>
+                  <label className="mb-1.5 ml-0.5 block text-[11px] font-semibold text-stone-500 dark:text-stone-400">PR For</label>
                   <select 
                     value={prFor} 
                     onChange={e => setPrFor(e.target.value as PRForType)}
                     onFocus={handleFocus}
-                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-4 py-2.5 rounded-xl text-xs font-bold text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 focus:border-maroon-bg/30 dark:focus:border-gold-bg/30 focus:bg-white dark:focus:bg-stone-900 outline-none appearance-none transition-all"
+                    className="w-full cursor-pointer appearance-none rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[12px] font-medium text-stone-900 outline-none transition-colors focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100"
                   >
                     <option value="Local">Local</option>
                     <option value="Manila">Manila</option>
@@ -993,12 +996,12 @@ const RequisitionForm = React.forwardRef<
 
               {prFor === 'Manila' && (
                 <div className="mt-3">
-                  <label className="block text-[8px] font-black text-stone-600 dark:text-stone-400 uppercase mb-1 ml-1 tracking-[0.1em] flex items-center gap-1">
+                  <label className="mb-1.5 ml-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
                     Attachment (PDF/Image)
                     {isUploading && (
                       <div className="flex items-center gap-2">
                         <Loader2 size={10} className="animate-spin text-maroon-bg dark:text-gold-bg" />
-                        <span className="text-[10px] font-black text-stone-500">{uploadProgress}%</span>
+                        <span className="text-[10px] font-extrabold text-stone-500">{uploadProgress}%</span>
                       </div>
                     )}
                   </label>
@@ -1007,11 +1010,11 @@ const RequisitionForm = React.forwardRef<
                     accept="image/*,.pdf"
                     onChange={handleFileChange}
                     disabled={isUploading}
-                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-4 py-2.5 rounded-xl text-xs font-bold text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 focus:border-maroon-bg/30 dark:focus:border-gold-bg/30 focus:bg-white dark:focus:bg-stone-900 outline-none transition-all disabled:opacity-50"
+                    className="w-full rounded-lg border border-dashed border-stone-300 bg-stone-50 px-3 py-2.5 text-[11px] text-stone-600 outline-none transition-colors file:mr-3 file:rounded-md file:border-0 file:bg-white file:px-2.5 file:py-1 file:text-[11px] file:font-semibold file:text-stone-700 hover:border-stone-400 disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.03] dark:text-stone-400 dark:file:bg-white/10 dark:file:text-stone-200"
                   />
                   {attachment && (
                     <div className="flex items-center justify-between mt-2 bg-emerald-50/50 dark:bg-emerald-950/10 px-3 py-1.5 rounded-lg border border-emerald-100/30">
-                      <p className="text-[8px] text-emerald-600 font-bold uppercase">File Attached</p>
+                      <p className="text-[10px] text-emerald-600 font-bold uppercase">File Attached</p>
                       <button
                         type="button"
                         onClick={async () => {
@@ -1042,7 +1045,7 @@ const RequisitionForm = React.forwardRef<
                   className="overflow-hidden space-y-3"
                 >
                   <div>
-                    <label className="block text-[8px] font-black text-stone-600 dark:text-stone-400 uppercase mb-1 ml-1 tracking-[0.1em] flex items-center gap-1">
+                    <label className="mb-1.5 ml-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
                       <CalendarDays size={10} /> Event Date
                     </label>
                     <input 
@@ -1052,11 +1055,11 @@ const RequisitionForm = React.forwardRef<
                       value={eventDate}
                       onChange={e => setEventDate(e.target.value)}
                       onFocus={handleFocus}
-                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-4 py-2.5 rounded-xl text-xs font-bold text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 focus:border-maroon-bg/30 dark:focus:border-gold-bg/30 outline-none transition-all"
+                      className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[12px] font-medium text-stone-900 outline-none transition-colors focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100"
                     />
                   </div>
                   <div>
-                    <label className="block text-[8px] font-black text-stone-600 dark:text-stone-400 uppercase mb-1 ml-1 tracking-[0.1em] flex items-center gap-1">
+                    <label className="mb-1.5 ml-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
                       <PenTool size={10} /> Event Details
                     </label>
                     <input 
@@ -1065,7 +1068,7 @@ const RequisitionForm = React.forwardRef<
                       value={eventDetails}
                       onChange={e => setEventDetails(e.target.value.toUpperCase())}
                       onFocus={handleFocus}
-                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-4 py-2.5 rounded-xl text-xs font-bold text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 focus:border-maroon-bg/30 dark:focus:border-gold-bg/30 focus:bg-white dark:focus:bg-stone-900 outline-none transition-all placeholder:text-stone-400 uppercase"
+                      className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[12px] font-medium text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100"
                       placeholder="ENTER EVENT DETAILS"
                     />
                   </div>
@@ -1077,7 +1080,7 @@ const RequisitionForm = React.forwardRef<
                   exit={{ opacity: 0, height: 0 }}
                   className="overflow-hidden"
                 >
-                  <label className="block text-[8px] font-black text-stone-600 dark:text-stone-400 uppercase mb-1 ml-1 tracking-[0.1em] flex items-center gap-1">
+                  <label className="mb-1.5 ml-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
                     <PenTool size={10} /> Request Details
                   </label>
                   <input 
@@ -1085,7 +1088,7 @@ const RequisitionForm = React.forwardRef<
                     value={description}
                     onChange={e => setDescription(e.target.value.toUpperCase())}
                     onFocus={handleFocus}
-                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-4 py-2.5 rounded-xl text-xs font-bold text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 focus:border-maroon-bg/30 dark:focus:border-gold-bg/30 focus:bg-white dark:focus:bg-stone-900 outline-none transition-all placeholder:text-stone-400 uppercase"
+                    className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[12px] font-medium text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100"
                     placeholder="ENTER SPECIFIC DETAILS OR REASON"
                   />
                 </motion.div>
@@ -1098,11 +1101,10 @@ const RequisitionForm = React.forwardRef<
         </div>
 
         {/* Bottom Section: Resource Selection */}
-          <div className="p-4 md:p-6 bg-stone-50/50 dark:bg-stone-900/50 space-y-4 border-t border-b border-stone-100 dark:border-stone-800">
+          <div className="p-4 md:p-6 bg-stone-50/50 dark:bg-stone-900/85 space-y-4 border-t border-b border-stone-100 dark:border-stone-800">
             <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <div className="w-1 h-3 gold-bg rounded-full"></div>
-                <h3 className="text-[9px] font-black text-stone-400 uppercase tracking-[0.2em]">Resource Selection</h3>
+                <h3 className="section-label">Line items</h3>
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
@@ -1111,7 +1113,7 @@ const RequisitionForm = React.forwardRef<
                   type="button"
                   id="btn-ai-smart-import"
                   onClick={() => setIsSmartIntakeOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-700/70 transition-all cursor-pointer shadow-2xs group active:scale-95"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold uppercase tracking-[0.08em] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-700/70 transition-all cursor-pointer shadow-2xs group active:scale-95"
                   title="Scan handwritten slip with camera or paste unformatted text notes with Gemini AI"
                 >
                   <Sparkles size={13} className="text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform" />
@@ -1123,12 +1125,12 @@ const RequisitionForm = React.forwardRef<
                   <button
                     type="button"
                     onClick={() => setIsMasterListOpen(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700/70 transition-all cursor-pointer shadow-2xs group active:scale-95"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold uppercase tracking-[0.08em] bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700/70 transition-all cursor-pointer shadow-2xs group active:scale-95"
                     title="Open master spreadsheet of all items previously requested across departments"
                   >
                     <FileSpreadsheet size={13} className="text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform" />
                     <span>Master List Spreadsheet</span>
-                    <span className="px-1.5 py-0.2 rounded-full bg-amber-200/80 dark:bg-amber-900/80 text-[8px] font-mono font-black text-amber-900 dark:text-amber-200">
+                    <span className="px-1.5 py-0.2 rounded-full bg-amber-200/80 dark:bg-amber-900/80 text-[10px] font-mono font-extrabold text-amber-900 dark:text-amber-200">
                       {uniqueRequestedItemsCount} items
                     </span>
                   </button>
@@ -1139,12 +1141,12 @@ const RequisitionForm = React.forwardRef<
             <div className="bg-white dark:bg-stone-900 p-4 rounded-2xl border border-stone-100 dark:border-stone-800 shadow-sm space-y-4">
               <div className="relative">
                 <div className="flex items-center justify-between mb-1.5 ml-1">
-                  <label className="block text-[8px] font-black text-stone-400 uppercase tracking-widest">Catalog Search</label>
+                  <label className="block text-[10px] font-extrabold text-stone-400 uppercase tracking-widest">Catalog Search</label>
                   {isAdmin && (
                     <button
                       type="button"
                       onClick={() => setIsMasterListOpen(true)}
-                      className="text-[8px] font-black uppercase text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <FileSpreadsheet size={10} /> View Master List ({uniqueRequestedItemsCount})
                     </button>
@@ -1174,7 +1176,7 @@ const RequisitionForm = React.forwardRef<
                       setSearchQuery(val);
                       setNewItemName(val);
                     }}
-                    className={`w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 pl-4 ${isAdmin ? 'pr-24' : 'pr-9'} py-3 rounded-xl text-xs font-bold text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 focus:bg-white dark:focus:bg-stone-900 transition-all shadow-sm placeholder:text-stone-400 uppercase`}
+                    className={`w-full rounded-lg border border-stone-200 bg-white py-2.5 pl-3 ${isAdmin ? 'pr-24' : 'pr-9'} text-[12px] font-medium text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100`}
                     placeholder="SEARCH FOR ITEMS..."
                   />
                   <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
@@ -1192,7 +1194,7 @@ const RequisitionForm = React.forwardRef<
                       <button
                         type="button"
                         onClick={() => setIsMasterListOpen(true)}
-                        className="px-2 py-1 rounded-lg text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200/60 dark:border-amber-800/60 text-[9px] font-black uppercase tracking-wider transition-colors flex items-center gap-1 cursor-pointer shadow-2xs active:scale-95"
+                        className="px-2 py-1 rounded-lg text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200/60 dark:border-amber-800/60 text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors flex items-center gap-1 cursor-pointer shadow-2xs active:scale-95"
                         title="Open Master Requested Items Spreadsheet"
                       >
                         <FileSpreadsheet size={13} className="text-amber-600 dark:text-amber-400" />
@@ -1221,19 +1223,19 @@ const RequisitionForm = React.forwardRef<
                             </div>
                             <div>
                               <div className="flex items-center gap-1.5">
-                                <p className="text-[9px] font-black uppercase text-amber-900 dark:text-amber-200 tracking-wider">
+                                <p className="text-[10px] font-extrabold uppercase text-amber-900 dark:text-amber-200 tracking-wider">
                                   Master List Spreadsheet
                                 </p>
-                                <span className="text-[8px] font-black uppercase px-1.5 py-0.2 rounded bg-amber-200/80 dark:bg-amber-900/80 text-amber-900 dark:text-amber-200">
+                                <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-amber-200/80 dark:bg-amber-900/80 text-amber-900 dark:text-amber-200">
                                   {uniqueRequestedItemsCount} items
                                 </span>
                               </div>
-                              <p className="text-[9px] text-amber-700/80 dark:text-amber-400">
+                              <p className="text-[10px] text-amber-700/80 dark:text-amber-400">
                                 Browse, filter, and multi-select from all items previously requested
                               </p>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1 text-[9px] font-black uppercase text-amber-700 dark:text-amber-300 group-hover:translate-x-0.5 transition-transform">
+                          <div className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-300 group-hover:translate-x-0.5 transition-transform">
                             <span>Open Grid</span>
                             <ArrowRight size={11} />
                           </div>
@@ -1244,14 +1246,14 @@ const RequisitionForm = React.forwardRef<
                         <button type="button" onClick={() => selectInventoryItem({ name: searchQuery, unit: 'UNITS' })} className="w-full flex items-center gap-3 p-3 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors group text-left">
                           <div className="w-7 h-7 flex items-center justify-center rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 transition-colors group-hover:bg-maroon-bg group-hover:text-gold-text"><Plus size={14} strokeWidth={3} /></div>
                           <div className="flex-1">
-                            <p className="text-[7px] font-black text-red-700 dark:text-red-400 uppercase tracking-widest">Custom Entry</p>
+                            <p className="text-[7px] font-extrabold text-red-700 dark:text-red-400 uppercase tracking-widest">Custom Entry</p>
                             <p className="text-xs font-bold maroon-text dark:text-gold-text italic leading-none">"{searchQuery}"</p>
                           </div>
                         </button>
                       )}
                       {hasCloseMatch && (
                         <div className="p-2.5 bg-amber-50/50 dark:bg-amber-900/10">
-                          <p className="text-[9px] font-black text-amber-700 dark:text-amber-400 uppercase tracking-widest">Did you mean?</p>
+                          <p className="text-[10px] font-extrabold text-amber-700 dark:text-amber-400 uppercase tracking-widest">Did you mean?</p>
                         </div>
                       )}
                       {filteredInventory.slice(0, 30).map((item, idx) => {
@@ -1263,12 +1265,12 @@ const RequisitionForm = React.forwardRef<
                             <div className="flex-1">
                               <div className="flex items-center gap-2">
                                 <p className="text-xs font-bold text-stone-800 dark:text-stone-200 leading-tight">{item.name}</p>
-                                <span className={`text-[8px] px-1.5 py-0.5 rounded font-black uppercase ${isDeptItem ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'}`}>
+                                <span className={`text-[10px] px-1.5 py-0.5 rounded font-extrabold uppercase ${isDeptItem ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'}`}>
                                   {badgeLabel}
                                 </span>
                               </div>
                               {(warehouseInventoryEnabled || isDeptItem) && (
-                                <p className={`text-[8px] font-bold mt-0.5 uppercase tracking-widest ${item.stock <= 0 ? 'text-red-500 dark:text-red-400' : 'text-stone-400 dark:text-stone-500'}`}>
+                                <p className={`text-[10px] font-bold mt-0.5 uppercase tracking-widest ${item.stock <= 0 ? 'text-red-500 dark:text-red-400' : 'text-stone-400 dark:text-stone-500'}`}>
                                   {item.stock} {item.unit} available{item.stock <= 0 ? ' (Out of stock)' : ''}
                                 </p>
                               )}
@@ -1280,7 +1282,7 @@ const RequisitionForm = React.forwardRef<
                       {/* Matching items previously requested in past requisitions */}
                       {matchedHistoricalItems.length > 0 && (
                         <div className="bg-stone-50/70 dark:bg-stone-950/60 p-2">
-                          <div className="px-2 py-1 text-[8px] font-black uppercase tracking-wider text-stone-400 dark:text-stone-500 flex items-center justify-between">
+                          <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-400 dark:text-stone-500 flex items-center justify-between">
                             <span>Previously Requested in Past PRs</span>
                             <span className="text-amber-600 dark:text-amber-400">{matchedHistoricalItems.length} found</span>
                           </div>
@@ -1294,22 +1296,22 @@ const RequisitionForm = React.forwardRef<
                                 className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-white dark:hover:bg-stone-800 transition-colors text-left group cursor-pointer"
                               >
                                 <div className="flex items-center gap-2">
-                                  <div className="w-5 h-5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 flex items-center justify-center text-[10px] font-black">
+                                  <div className="w-5 h-5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 flex items-center justify-center text-[10px] font-extrabold">
                                     ★
                                   </div>
                                   <div>
                                     <div className="flex items-center gap-1.5">
                                       <span className="text-xs font-bold text-stone-900 dark:text-stone-100">{hist.name}</span>
-                                      <span className={`text-[7px] px-1 py-0.2 rounded font-black uppercase ${badge.badgeClass}`}>
+                                      <span className={`text-[7px] px-1 py-0.2 rounded font-extrabold uppercase ${badge.badgeClass}`}>
                                         {hist.category}
                                       </span>
                                     </div>
-                                    <span className="text-[8px] text-stone-400 uppercase font-semibold">
+                                    <span className="text-[10px] text-stone-400 uppercase font-semibold">
                                       {hist.unit} • Requested {hist.count}x before
                                     </span>
                                   </div>
                                 </div>
-                                <span className="text-[8px] font-black uppercase text-amber-700 dark:text-amber-400 group-hover:underline">
+                                <span className="text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-400 group-hover:underline">
                                   Select
                                 </span>
                               </button>
@@ -1325,9 +1327,9 @@ const RequisitionForm = React.forwardRef<
               <div className="grid grid-cols-[1fr_1fr_2fr_auto] gap-3 items-end">
                 <div>
                   <div className="flex items-center justify-between mb-1.5 ml-1">
-                    <label className="block text-[9px] font-black text-stone-400 uppercase tracking-widest">QTY</label>
+                    <label className="block text-[10px] font-extrabold text-stone-400 uppercase tracking-widest">QTY</label>
                     {typeof newItemQty === 'string' && newItemQty.includes('/') && parseQuantity(newItemQty) > 0 && (
-                      <span className="text-[8px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-1 rounded">
+                      <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-1 rounded">
                         ={parseQuantity(newItemQty)}
                       </span>
                     )}
@@ -1343,29 +1345,29 @@ const RequisitionForm = React.forwardRef<
                         addItem();
                       }
                     }}
-                    className={`w-full bg-stone-50 dark:bg-stone-950 border ${isOverStock ? 'border-red-500 dark:border-red-500/50' : 'border-stone-200 dark:border-stone-800'} px-3 py-3 rounded-xl text-center text-sm font-black text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 transition-all shadow-sm placeholder:text-stone-400`} 
+                    className={`w-full rounded-lg border bg-white px-2 py-2.5 text-center font-mono text-[13px] font-medium text-stone-900 outline-none transition-colors placeholder:text-stone-400 dark:bg-stone-950 dark:text-stone-100 ${isOverStock ? 'border-rose-400 dark:border-rose-500/60' : 'border-stone-200 focus:border-amber-400 dark:border-white/[0.09]'}`} 
                     value={newItemQty}
                     onChange={e => setNewItemQty(e.target.value)}
                     placeholder="1, 0.25, 1/4"
                   />
                 </div>
                 <div>
-                  <label className="block text-[9px] font-black text-stone-400 uppercase mb-1.5 ml-1 tracking-widest">SOH</label>
+                  <label className="block text-[10px] font-extrabold text-stone-400 uppercase mb-1.5 ml-1 tracking-widest">SOH</label>
                   <input 
                     type="number" min="0" 
                     onFocus={handleFocus}
-                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-3 py-3 rounded-xl text-center text-sm font-black text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 transition-all shadow-sm placeholder:text-stone-400"
+                    className="w-full rounded-lg border border-stone-200 bg-white px-2 py-2.5 text-center font-mono text-[13px] font-medium text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100"
                     value={newItemSoh}
                     onChange={e => setNewItemSoh(e.target.value === '' ? '' : (parseInt(e.target.value) || 0))}
                     placeholder="SOH"
                   />
                 </div>
                 <div>
-                  <label className="block text-[9px] font-black text-stone-400 uppercase mb-1.5 ml-1 tracking-widest">UNIT</label>
+                  <label className="block text-[10px] font-extrabold text-stone-400 uppercase mb-1.5 ml-1 tracking-widest">UNIT</label>
                   <input 
                     type="text" placeholder="UNITS"
                     onFocus={handleFocus}
-                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-4 py-3 rounded-xl text-xs font-bold text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 transition-all uppercase shadow-sm"
+                    className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-2.5 text-[12px] font-medium text-stone-900 outline-none transition-colors focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100"
                     value={newItemUnit}
                     onChange={e => setNewItemUnit(e.target.value.toUpperCase())}
                   />
@@ -1380,7 +1382,7 @@ const RequisitionForm = React.forwardRef<
               </div>
 
               <div>
-                <label className="block text-[8px] font-black text-stone-400 uppercase mb-1.5 ml-1 tracking-widest">Item Remarks (Optional)</label>
+                <label className="block text-[10px] font-extrabold text-stone-400 uppercase mb-1.5 ml-1 tracking-widest">Item Remarks (Optional)</label>
                 <input 
                   type="text" 
                   placeholder="ENTER SPECIFIC ITEM REMARKS (OPTIONAL)"
@@ -1391,7 +1393,7 @@ const RequisitionForm = React.forwardRef<
                       addItem();
                     }
                   }}
-                  className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-4 py-2.5 rounded-xl text-xs font-bold text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-maroon-bg/20 dark:focus:ring-gold-bg/20 transition-all uppercase shadow-sm"
+                  className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-[12px] font-medium text-stone-900 outline-none transition-colors focus:border-amber-400 dark:border-white/[0.09] dark:bg-stone-950 dark:text-stone-100"
                   value={newItemRemarks}
                   onChange={e => setNewItemRemarks(e.target.value.toUpperCase())}
                 />
@@ -1400,18 +1402,18 @@ const RequisitionForm = React.forwardRef<
               {isOverStock && (
                 <div className="flex items-center gap-1.5 px-3 py-2 bg-red-50 dark:bg-red-900/30 border border-red-100 dark:border-red-900/50 rounded-xl animate-in fade-in slide-in-from-top-1">
                   <AlertTriangle size={12} className="text-red-600 dark:text-red-400" />
-                  <p className="text-[9px] font-bold text-red-600 dark:text-red-400 uppercase tracking-tight">Warning: Exceeds available stock ({availableStock})</p>
+                  <p className="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase tracking-tight">Warning: Exceeds available stock ({availableStock})</p>
                 </div>
               )}
 
               <div className="pt-2 border-t border-stone-50 dark:border-stone-800">
                 {items.length > 0 && (
                   <div className="flex items-center justify-between mb-2.5 px-1 flex-wrap gap-2">
-                    <div className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-400">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-amber-800 dark:text-amber-400">
                       <ArrowDownAZ size={13} className="text-amber-600 dark:text-amber-400" />
                       <span>Requested Items ({items.length})</span>
                       <span className="text-stone-300 dark:text-stone-700">|</span>
-                      <span className="text-[8px] font-bold text-stone-500 dark:text-stone-400">Food • Beverages • Non-Food • Office Supplies (A–Z)</span>
+                      <span className="text-[10px] font-bold text-stone-500 dark:text-stone-400">Food • Beverages • Non-Food • Office Supplies (A–Z)</span>
                     </div>
                   </div>
                 )}
@@ -1433,12 +1435,12 @@ const RequisitionForm = React.forwardRef<
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
-                              <div className="w-8 h-8 rounded-lg bg-[#eab308] text-[#450a0a] font-black flex items-center justify-center text-xs shadow-sm flex-shrink-0">
+                              <div className="w-8 h-8 rounded-lg bg-[#eab308] text-[#450a0a] font-extrabold flex items-center justify-center text-xs shadow-sm flex-shrink-0">
                                 {item.quantity}
                               </div>
                               <div>
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-xs font-black text-stone-800 dark:text-stone-200 uppercase">{item.name}</span>
+                                  <span className="text-xs font-extrabold text-stone-800 dark:text-stone-200 uppercase">{item.name}</span>
                                   
                                   {/* Standard Category Badge - Interactive Clickable Toggle */}
                                   <button
@@ -1451,7 +1453,7 @@ const RequisitionForm = React.forwardRef<
                                       setItems(items.map(it => it.id === item.id ? { ...it, category: nextCategory } : it));
                                       toast.success(`"${item.name}" category changed to ${nextCategory}`);
                                     }}
-                                    className={`px-1.5 py-0.5 rounded-[4px] text-[8px] font-black uppercase tracking-wider border flex items-center gap-1 cursor-pointer hover:opacity-85 hover:scale-105 active:scale-95 transition-all shadow-2xs select-none ${catStyle.badgeClass}`}
+                                    className={`px-1.5 py-0.5 rounded-[4px] text-[11px] font-semibold uppercase tracking-[0.08em] border flex items-center gap-1 cursor-pointer hover:opacity-85 hover:scale-105 active:scale-95 transition-all shadow-2xs select-none ${catStyle.badgeClass}`}
                                     title="Click to toggle category (Food → Non-Food → Beverages → Office Supplies)"
                                   >
                                     <span className={`w-1 h-1 rounded-full ${catStyle.dotClass}`} />
@@ -1475,7 +1477,7 @@ const RequisitionForm = React.forwardRef<
                                       const nextSource: ItemSource = item.source === 'Warehouse' ? 'Purchase' : 'Warehouse';
                                       setItems(items.map(it => it.id === item.id ? { ...it, source: nextSource } : it));
                                     }}
-                                    className={`px-1.5 py-0.5 rounded-[4px] text-[8px] font-black uppercase tracking-wider border cursor-pointer hover:opacity-85 transition-all ${
+                                    className={`px-1.5 py-0.5 rounded-[4px] text-[11px] font-semibold uppercase tracking-[0.08em] border cursor-pointer hover:opacity-85 transition-all ${
                                       (prFor === 'Manila' || item.source === 'Purchase') 
                                         ? 'bg-[#fef3c7] dark:bg-amber-900/30 text-[#92400e] dark:text-amber-400 border-[#fde68a] dark:border-amber-900/50' 
                                         : 'bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400 border-blue-100 dark:border-blue-900/50'
@@ -1486,9 +1488,9 @@ const RequisitionForm = React.forwardRef<
                                   </button>
                                 </div>
                                 <div className="flex items-center gap-2 mt-0.5">
-                                  <span className="text-[9px] text-stone-400 dark:text-stone-500 font-black uppercase tracking-[0.2em]">{item.unit}</span>
+                                  <span className="text-[10px] text-stone-400 dark:text-stone-500 font-extrabold uppercase tracking-[0.2em]">{item.unit}</span>
                                   {item.soh !== undefined && (
-                                    <span className="text-[9px] text-stone-500 dark:text-stone-400 font-bold uppercase tracking-wider bg-stone-200/50 dark:bg-stone-900 px-1.5 py-0.5 rounded">
+                                    <span className="text-[10px] text-stone-500 dark:text-stone-400 font-bold uppercase tracking-wider bg-stone-200/50 dark:bg-stone-900 px-1.5 py-0.5 rounded">
                                       SOH: {item.soh}
                                     </span>
                                   )}
@@ -1506,7 +1508,7 @@ const RequisitionForm = React.forwardRef<
                           </div>
                           {item.remarks && (
                             <div className="mt-2 text-[10px] text-stone-500 dark:text-stone-400 font-bold uppercase bg-white dark:bg-stone-900 px-2.5 py-1 rounded-lg border border-stone-200/50 dark:border-stone-800">
-                              <span className="text-[8px] text-stone-400 mr-1.5">Remarks:</span> {item.remarks}
+                              <span className="text-[10px] text-stone-400 mr-1.5">Remarks:</span> {item.remarks}
                             </div>
                           )}
                         </motion.div>
@@ -1519,7 +1521,7 @@ const RequisitionForm = React.forwardRef<
                       animate={{ opacity: 1 }}
                       className="text-center py-4 opacity-30 border-2 border-dashed border-stone-200 dark:border-stone-700 rounded-xl"
                     >
-                        <p className="text-[9px] font-black uppercase tracking-[0.3em] text-stone-400 dark:text-stone-500">List Empty</p>
+                        <p className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-stone-400 dark:text-stone-500">List Empty</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -1531,7 +1533,7 @@ const RequisitionForm = React.forwardRef<
           <button 
             type="submit"
             disabled={!department || isSubmitting}
-            className="lg:col-span-2 w-full py-4 maroon-accent-bg gold-text rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] shadow-xl hover:shadow-2xl hover:translate-y-[-1px] active:translate-y-[1px] active:scale-[0.99] transition-all flex items-center justify-center gap-3 border border-white/5 disabled:opacity-50 disabled:cursor-not-allowed mt-4"
+            className="lg:col-span-2 w-full py-4 maroon-accent-bg gold-text rounded-2xl font-extrabold text-[11px] uppercase tracking-[0.2em] shadow-xl hover:shadow-2xl hover:translate-y-[-1px] active:translate-y-[1px] active:scale-[0.99] transition-all flex items-center justify-center gap-3 border border-white/5 disabled:opacity-50 disabled:cursor-not-allowed mt-4"
           >
             {isSubmitting ? (
               <div className="w-4 h-4 border-2 border-gold-text border-t-transparent rounded-full animate-spin" />
@@ -1546,12 +1548,12 @@ const RequisitionForm = React.forwardRef<
       {/* Confirmation Modal */}
       {showConfirm && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-in fade-in duration-300">
-          <div className="bg-white/80 dark:bg-stone-900/80 backdrop-blur-md w-full max-w-sm rounded-[32px] overflow-hidden shadow-2xl border border-stone-100/50 dark:border-stone-800/50 animate-in zoom-in-95 duration-300">
+          <div className="bg-white/90 dark:bg-stone-900/80 backdrop-blur-md w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl border border-stone-100/50 dark:border-stone-800/50 animate-in zoom-in-95 duration-300">
             <div className="p-8 text-center">
               <div className="w-16 h-16 bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-400 rounded-full flex items-center justify-center mx-auto mb-6">
                 <AlertTriangle size={32} />
               </div>
-              <h3 className="text-xl font-black text-stone-900 dark:text-stone-100 uppercase tracking-tight mb-2">Confirm Requisition</h3>
+              <h3 className="text-xl font-extrabold text-stone-900 dark:text-stone-100 uppercase tracking-tight mb-2">Confirm Requisition</h3>
               <p className="text-stone-500 dark:text-stone-400 text-xs font-medium leading-relaxed">
                 {(() => {
                   const isManila = prFor === 'Manila';
@@ -1566,7 +1568,7 @@ const RequisitionForm = React.forwardRef<
                   if (wCount > 0 && pCount > 0) {
                     return (
                       <>
-                        You are submitting <span className="font-black text-stone-800 dark:text-stone-200">{items.length} items</span> for <span className="font-black text-stone-800 dark:text-stone-200">{department}</span>. They will be separated with the same serial: <br/>
+                        You are submitting <span className="font-extrabold text-stone-800 dark:text-stone-200">{items.length} items</span> for <span className="font-extrabold text-stone-800 dark:text-stone-200">{department}</span>. They will be separated with the same serial: <br/>
                         • Warehouse Withdrawal: <span className="font-mono font-bold text-blue-600 dark:text-blue-400">SGHC {getDepartmentCode(department)}-WH-MM-XXXX</span> ({wCount} items)<br/>
                         • Purchase Requisition: <span className="font-mono font-bold text-amber-700 dark:text-amber-300">SGHC {getDepartmentCode(department)}-YYYY-MM-XXXX</span> ({pCount} items)
                       </>
@@ -1575,13 +1577,13 @@ const RequisitionForm = React.forwardRef<
                   if (wCount > 0) {
                     return (
                       <>
-                        You are submitting <span className="font-black text-stone-800 dark:text-stone-200">{wCount} items</span> for <span className="font-black text-stone-800 dark:text-stone-200">{department}</span> as a Warehouse Withdrawal Form (<span className="font-mono font-bold text-blue-600 dark:text-blue-400">SGHC {getDepartmentCode(department)}-WH-MM-XXXX</span>).
+                        You are submitting <span className="font-extrabold text-stone-800 dark:text-stone-200">{wCount} items</span> for <span className="font-extrabold text-stone-800 dark:text-stone-200">{department}</span> as a Warehouse Withdrawal Form (<span className="font-mono font-bold text-blue-600 dark:text-blue-400">SGHC {getDepartmentCode(department)}-WH-MM-XXXX</span>).
                       </>
                     );
                   }
                   return (
                     <>
-                      You are submitting <span className="font-black text-stone-800 dark:text-stone-200">{items.length} items</span> for <span className="font-black text-stone-800 dark:text-stone-200">{department}</span> (PR Format: <span className="font-mono font-black text-amber-700 dark:text-amber-300">SGHC {getDepartmentCode(department)}-YYYY-MM-XXXX</span>).
+                      You are submitting <span className="font-extrabold text-stone-800 dark:text-stone-200">{items.length} items</span> for <span className="font-extrabold text-stone-800 dark:text-stone-200">{department}</span> (PR Format: <span className="font-mono font-extrabold text-amber-700 dark:text-amber-300">SGHC {getDepartmentCode(department)}-YYYY-MM-XXXX</span>).
                     </>
                   );
                 })()}
@@ -1590,13 +1592,13 @@ const RequisitionForm = React.forwardRef<
             <div className="flex border-t border-stone-100 dark:border-stone-800">
               <button 
                 onClick={() => setShowConfirm(false)}
-                className="flex-1 py-5 text-stone-400 dark:text-stone-500 text-[10px] font-black uppercase tracking-widest hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors"
+                className="flex-1 py-5 text-stone-400 dark:text-stone-500 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors"
               >
                 Cancel
               </button>
               <button 
                 onClick={confirmSubmit}
-                className="flex-1 py-5 maroon-accent-bg gold-text text-[10px] font-black uppercase tracking-widest hover:bg-black transition-colors flex items-center justify-center gap-2"
+                className="flex-1 py-5 maroon-accent-bg gold-text text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-black transition-colors flex items-center justify-center gap-2"
               >
                 <CheckCircle2 size={14} />
                 Confirm

@@ -300,9 +300,9 @@ export default function TransferItemsModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[125] flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[125] flex items-center justify-center p-3 sm:p-6 bg-stone-950/55 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 font-sans"
+        className="bg-white dark:bg-stone-900 border border-stone-200/80 rounded-2xl shadow-[0_30px_80px_-30px_rgba(28,25,23,0.45)] dark:border-white/[0.08] w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 font-sans"
         role="dialog"
         aria-modal="true"
         aria-labelledby="transfer-modal-title"
@@ -314,7 +314,7 @@ export default function TransferItemsModal({
               <ArrowRightLeft size={20} />
             </div>
             <div>
-              <h2 id="transfer-modal-title" className="text-base sm:text-lg font-black text-stone-900 dark:text-stone-100 flex items-center gap-2">
+              <h2 id="transfer-modal-title" className="text-base sm:text-lg font-extrabold text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 Transfer Items Between Requests
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 border border-blue-300 dark:border-blue-800 uppercase tracking-wider">
                   Item Routing
@@ -343,7 +343,7 @@ export default function TransferItemsModal({
             {/* Source Requisition */}
             <div className="md:col-span-5 bg-stone-50 dark:bg-stone-950/60 border-2 border-blue-500/30 rounded-2xl p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
                   <Package size={12} /> Source Requisition (From)
                 </span>
               </div>
@@ -383,7 +383,7 @@ export default function TransferItemsModal({
             {/* Destination Requisition */}
             <div className="md:col-span-5 bg-stone-50 dark:bg-stone-950/60 border-2 border-emerald-500/30 rounded-2xl p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                   <CornerUpRight size={12} /> Target Requisition (To)
                 </span>
               </div>
@@ -447,10 +447,10 @@ export default function TransferItemsModal({
           <div className="space-y-2">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <h3 className="text-xs font-black uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-2">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-2">
                   <Layers size={14} /> Select Items to Transfer ({selectedTransferItems.length} selected)
                 </h3>
-                <span className="text-[9px] font-black uppercase text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-900 flex items-center gap-1">
+                <span className="text-[10px] font-extrabold uppercase text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-900 flex items-center gap-1">
                   <ArrowDownAZ size={11} /> Food → Beverages → Non-Food → Office Supplies (A–Z)
                 </span>
               </div>
@@ -461,7 +461,7 @@ export default function TransferItemsModal({
 
             <div className="border border-stone-200 dark:border-stone-800 rounded-2xl overflow-hidden bg-white dark:bg-stone-900 shadow-2xs">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-stone-100 dark:bg-stone-950 text-stone-500 font-black uppercase tracking-wider text-[10px] border-b border-stone-200 dark:border-stone-800">
+                <thead className="bg-stone-100 dark:bg-stone-950 text-stone-500 font-extrabold uppercase tracking-wider text-[10px] border-b border-stone-200 dark:border-stone-800">
                   <tr>
                     <th className="p-3 w-8 text-center">
                       <span className="sr-only">Select</span>
@@ -508,7 +508,7 @@ export default function TransferItemsModal({
                               <span className="font-bold text-stone-900 dark:text-stone-100">
                                 {it.name}
                               </span>
-                              <span className={`px-1.5 py-0.5 rounded text-[8px] font-black uppercase border flex items-center gap-1 ${catStyle.badgeClass}`}>
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase border flex items-center gap-1 ${catStyle.badgeClass}`}>
                                 <span className={`w-1 h-1 rounded-full ${catStyle.dotClass}`} />
                                 {itemCat}
                               </span>
@@ -535,7 +535,7 @@ export default function TransferItemsModal({
                                 type="button"
                                 disabled={!isSelected}
                                 onClick={() => handleQtyChange(it.id, String(it.quantity))}
-                                className="text-[9px] font-bold text-blue-600 hover:underline uppercase disabled:opacity-40"
+                                className="text-[10px] font-bold text-blue-600 hover:underline uppercase disabled:opacity-40"
                                 title="Transfer entire quantity"
                               >
                                 Max
@@ -591,7 +591,7 @@ export default function TransferItemsModal({
             id="btn-confirm-transfer-items"
             onClick={handleConfirmTransfer}
             disabled={isProcessing || !sourceReq || !targetReq || sourceReq.id === targetReq.id || selectedTransferItems.length === 0}
-            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black uppercase tracking-wider flex items-center gap-2 shadow-md transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold uppercase tracking-wider flex items-center gap-2 shadow-md transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
           >
             <MoveRight size={16} />
             <span>

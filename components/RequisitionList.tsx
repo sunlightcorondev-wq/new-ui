@@ -13,6 +13,7 @@ import RequisitionSpreadsheetView from './RequisitionSpreadsheetView';
 import MasterRequestedItemsModal from './MasterRequestedItemsModal';
 import PrintVoucherModal from './PrintVoucherModal';
 import { getItemCategory, sortItemsByCategoryAndName, getCategoryBadgeStyle, findWarehouseMatch } from '../src/utils/itemCategory';
+import { PageHeader } from '../src/components/PageHeader';
 
 interface RequisitionListProps {
   requisitions: Requisition[];
@@ -526,25 +527,23 @@ export default function RequisitionList({
 
   const getStatusColor = (status: RequestStatus) => {
     switch (status) {
-      case 'Pending': return 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400';
-      case 'For signing': return 'bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400';
-      case 'In Progress': return 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
-      case 'For Pick Up': return 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
-      case 'Completed': return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
-      case 'Rejected': return 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400';
-      case 'For Justification': return 'bg-orange-50 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400';
-      default: return 'bg-stone-100 text-stone-500 dark:bg-stone-800 dark:text-stone-400';
+      case 'Pending': return 'bg-stone-100 text-stone-600 dark:bg-white/[0.07] dark:text-stone-300';
+      case 'For signing': return 'bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-300';
+      case 'In Progress': return 'bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300';
+      case 'For Pick Up': return 'bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300';
+      case 'Completed': return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300';
+      case 'Rejected': return 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300';
+      case 'For Justification': return 'bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-300';
+      default: return 'bg-stone-100 text-stone-500 dark:bg-white/[0.07] dark:text-stone-400';
     }
   };
 
   const getRemarkColor = (remark: string) => {
     switch (remark) {
-      case 'Urgent': return 'bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-400';
-      case 'Stock Replenishment': return 'bg-blue-50 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
-      case 'Event Stock': return 'bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400';
-      case 'New/Replacement Item': return 'bg-purple-50 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400';
-      case 'Payment': return 'bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400';
-      default: return 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400';
+      case 'Urgent': return 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300';
+      case 'Stock Replenishment': return 'bg-stone-100 text-stone-600 dark:bg-white/[0.06] dark:text-stone-300';
+      case 'Event Stock': return 'bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300';
+      default: return 'bg-stone-100 text-stone-600 dark:bg-white/[0.06] dark:text-stone-300';
     }
   };
 
@@ -634,19 +633,49 @@ export default function RequisitionList({
   }, [visibleCount, sortedRequisitions.length]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
-        <div>
-          <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">Purchase Request Tracking</h2>
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            Monitor, approve, and manage resort purchase requests and item fulfillment.
-          </p>
-        </div>
+    <div className="view-shell space-y-4">
+      <PageHeader
+        eyebrow="Purchasing · Requisitions"
+        title="Purchase Requests"
+        description="Track every request from submission to signature, pickup and completion."
+        actions={
+          isAdmin ? (
+            <>
+              {/* Scope: every department at once */}
+              <button
+                id="btn-display-all-requisitions"
+                onClick={toggleMasterEditMode}
+                aria-pressed={isMasterEditMode}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[11px] font-semibold transition-colors ${
+                  isMasterEditMode
+                    ? 'border-gold-bg/45 bg-gold-bg/15 text-[#8a6a12] dark:text-[#e2c15c]'
+                    : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900 dark:border-white/[0.08] dark:bg-transparent dark:text-stone-300 dark:hover:text-white'
+                }`}
+                title="Show every department and unlock editing for any detail"
+              >
+                <Sparkles size={13} className={isMasterEditMode ? 'text-gold-bg' : 'text-stone-400'} />
+                {isMasterEditMode ? 'All departments' : 'All requisitions'}
+              </button>
 
-        {isAdmin && (
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Format Switcher: Spreadsheet vs Cards */}
-            <div className="flex items-center bg-stone-100 dark:bg-stone-900 p-1 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-2xs">
+              <button
+                id="btn-open-master-items-spreadsheet"
+                onClick={() => setIsMasterItemsModalOpen(true)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 text-[11px] font-semibold text-stone-600 transition-colors hover:border-stone-300 hover:text-stone-900 dark:border-white/[0.08] dark:bg-transparent dark:text-stone-300 dark:hover:text-white"
+                title="Master list of every item ever requested, across departments"
+              >
+                <FileSpreadsheet size={13} className="text-stone-400" />
+                Master items
+              </button>
+            </>
+          ) : undefined
+        }
+      />
+
+      {isAdmin && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200/80 bg-white px-3 py-2 dark:border-white/[0.07] dark:bg-stone-900/70">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* View format */}
+            <div className="flex items-center gap-0.5 rounded-lg bg-stone-100 p-0.5 dark:bg-white/[0.05]" role="group" aria-label="View format">
               <button
                 id="btn-switch-spreadsheet-view"
                 type="button"
@@ -654,15 +683,16 @@ export default function RequisitionList({
                   setViewLayout('spreadsheet');
                   localStorage.setItem('sunlight_req_view_layout', 'spreadsheet');
                 }}
-                className={`px-3 py-1.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                aria-pressed={viewLayout === 'spreadsheet'}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                   viewLayout === 'spreadsheet'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                    ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
+                    : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'
                 }`}
-                title="Spreadsheet Format (Grid, In-cell editing, CSV export)"
+                title="Spreadsheet grid with in-cell editing and CSV export"
               >
-                <FileSpreadsheet size={15} />
-                <span>Spreadsheet</span>
+                <FileSpreadsheet size={13} />
+                Spreadsheet
               </button>
               <button
                 id="btn-switch-cards-view"
@@ -671,95 +701,71 @@ export default function RequisitionList({
                   setViewLayout('cards');
                   localStorage.setItem('sunlight_req_view_layout', 'cards');
                 }}
-                className={`px-3 py-1.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                aria-pressed={viewLayout === 'cards'}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                   viewLayout === 'cards'
-                    ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs'
-                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                    ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
+                    : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'
                 }`}
-                title="Card View (Expandable cards)"
+                title="Expandable request cards"
               >
-                <LayoutList size={15} />
-                <span>Cards</span>
+                <LayoutList size={13} />
+                Cards
               </button>
             </div>
 
-            {/* Combine Requests button */}
+            <span className="hidden h-5 w-px bg-stone-200 dark:bg-white/10 sm:block" aria-hidden="true" />
+
             <button
               id="btn-open-combine-requests"
               onClick={() => handleOpenCombineModal()}
-              className="px-3.5 py-2.5 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-200 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 shadow-xs transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
               title="Combine two purchase requests into one consolidated requisition"
             >
-              <GitMerge size={15} className="text-amber-500" />
-              <span className="hidden sm:inline">Combine Requests</span>
-              <span className="sm:hidden">Combine</span>
+              <GitMerge size={13} className="text-stone-400" />
+              Combine
             </button>
 
-            {/* Transfer Items button */}
             <button
               id="btn-open-transfer-requests"
               onClick={() => handleOpenTransferModal()}
-              className="px-3.5 py-2.5 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-200 border border-stone-200 dark:border-stone-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 shadow-xs transition-all active:scale-95 cursor-pointer"
-              title="Transfer specific items to another purchase request"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+              title="Move specific items to another purchase request"
             >
-              <ArrowRightLeft size={15} className="text-blue-500" />
-              <span className="hidden sm:inline">Transfer Items</span>
-              <span className="sm:hidden">Transfer</span>
-            </button>
-
-            {/* Master Requested Items Spreadsheet */}
-            <button
-              id="btn-open-master-items-spreadsheet"
-              onClick={() => setIsMasterItemsModalOpen(true)}
-              className="px-3.5 py-2.5 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 shadow-xs transition-all active:scale-95 cursor-pointer"
-              title="Open master spreadsheet of all items ever requested across departments"
-            >
-              <FileSpreadsheet size={15} className="text-amber-600 dark:text-amber-400" />
-              <span className="hidden sm:inline">Master Items</span>
-              <span className="sm:hidden">Items</span>
-            </button>
-
-            {/* Master button: Display all requisitions and edit any detail */}
-            <button
-              id="btn-display-all-requisitions"
-              onClick={toggleMasterEditMode}
-              className={`px-4 py-2.5 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer ${
-                isMasterEditMode
-                  ? 'bg-amber-500 hover:bg-amber-600 text-stone-950 ring-2 ring-amber-400/50 shadow-md'
-                  : 'maroon-bg text-white dark:bg-gold-text dark:text-stone-950 hover:opacity-95'
-              }`}
-              title="Display all requisitions across all departments and unlock editing for any detail"
-            >
-              <Sparkles size={16} className={isMasterEditMode ? "animate-spin text-stone-950" : "text-gold-text"} />
-              <span>{isMasterEditMode ? 'All Requisitions Active • Full Edit Mode' : 'Display All Requisitions & Edit Any Detail'}</span>
+              <ArrowRightLeft size={13} className="text-stone-400" />
+              Transfer items
             </button>
           </div>
-        )}
-      </div>
+
+          <span className="font-mono text-[11px] text-stone-400 dark:text-stone-500">
+            {visibleRequisitions.length} of {requisitions.length} shown
+          </span>
+        </div>
+      )}
 
       {isAdmin && isMasterEditMode && (
-        <div className="p-3.5 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 rounded-2xl flex items-center justify-between gap-3 flex-wrap animate-in fade-in slide-in-from-top-2">
-          <div className="flex items-center gap-2.5 text-xs text-amber-950 dark:text-amber-200">
-            <Sparkles size={16} className="text-amber-600 dark:text-gold-text flex-shrink-0" />
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-2 dark:border-amber-500/20 dark:bg-amber-500/[0.07]">
+          <p className="flex items-center gap-2 text-[11px] text-amber-900 dark:text-amber-200">
+            <Sparkles size={13} className="shrink-0 text-amber-600 dark:text-amber-400" />
             <span>
-              <strong>All Requisitions Displayed:</strong> Showing all {requisitions.length} requests across every department in {viewLayout === 'spreadsheet' ? 'spreadsheet grid' : 'card list'}. Double-click cells to edit directly or use <strong>"Edit Any Detail"</strong>.
+              Every department is visible. {viewLayout === 'spreadsheet' ? 'Double-click a cell to edit.' : 'Expand a card to edit.'}
             </span>
-          </div>
-          <div className="flex items-center gap-2">
+          </p>
+          <div className="flex items-center gap-1.5">
             <button
               onClick={() => {
                 setDeptFilter('All');
                 setSearchQuery('');
               }}
-              className="text-[10px] font-black uppercase tracking-wider px-3 py-1 bg-white dark:bg-stone-800 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 rounded-lg hover:bg-amber-100 dark:hover:bg-stone-700 transition-colors"
+              className="rounded-md px-2 py-1 text-[11px] font-medium text-amber-900/80 transition-colors hover:bg-amber-100 dark:text-amber-200/80 dark:hover:bg-amber-500/10"
             >
-              Reset Filters
+              Reset filters
             </button>
             <button
               onClick={toggleMasterEditMode}
-              className="text-[10px] font-black uppercase tracking-wider px-3 py-1 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
+              className="rounded-md border border-amber-300/70 bg-white px-2 py-1 text-[11px] font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-500/30 dark:bg-transparent dark:text-amber-200 dark:hover:bg-amber-500/10"
             >
-              Exit All Mode
+              Exit
             </button>
           </div>
         </div>
@@ -787,13 +793,14 @@ export default function RequisitionList({
         <>
           <div className="flex flex-col gap-3">
             {/* Filter Controls Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="flex flex-col gap-2 rounded-xl border border-stone-200/80 bg-white p-2.5 dark:border-white/[0.07] dark:bg-stone-900/70 sm:flex-row sm:items-center">
               {/* Search */}
-              <div className="relative col-span-1 sm:col-span-2 lg:col-span-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" size={15} />
+              <div className="relative min-w-0 flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" size={14} />
                 <input 
                   type="text" 
-                  placeholder="SEARCH REQUESTER, ID, OR ITEM..."
+                  aria-label="Search requests"
+                  placeholder="Search requester, request no. or item…"
                   className="w-full pl-10 pr-4 py-2.5 bg-white/80 dark:bg-stone-900/80 backdrop-blur-sm border border-stone-200 dark:border-stone-800 rounded-xl text-xs font-medium text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-amber-500/20 shadow-xs uppercase placeholder:normal-case transition-all"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value.toUpperCase())}
@@ -801,9 +808,9 @@ export default function RequisitionList({
               </div>
 
               {/* Department Filter */}
-              <div className="relative">
+              <div className="relative sm:w-44">
                 <select 
-                  className="w-full px-3.5 py-2.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl text-xs font-semibold text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-amber-500/20 appearance-none shadow-xs transition-all cursor-pointer"
+                  className="w-full cursor-pointer appearance-none rounded-lg border border-transparent bg-stone-100/80 py-2 pl-3 pr-8 text-[11px] font-medium text-stone-700 outline-none transition-colors hover:bg-stone-100 focus:border-amber-300 dark:bg-white/[0.05] dark:text-stone-300 dark:hover:bg-white/[0.08]"
                   value={(isAdmin || isMasterEditMode) ? deptFilter : (defaultDept || 'All')}
                   onChange={(e) => setDeptFilter(e.target.value as any)}
                   disabled={!isAdmin && !isMasterEditMode}
@@ -811,13 +818,13 @@ export default function RequisitionList({
                   <option value="All">All Departments</option>
                   {availableDepartments.map(d => <option key={d} value={d} className="bg-white dark:bg-stone-900">{d}</option>)}
                 </select>
-                <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" size={14} />
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" size={13} />
               </div>
 
               {/* PR Source / Destination Filter (Manila / Local / Warehouse) */}
-              <div className="relative">
+              <div className="relative sm:w-56">
                 <select 
-                  className="w-full px-3.5 py-2.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl text-xs font-semibold text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-amber-500/20 appearance-none shadow-xs transition-all cursor-pointer"
+                  className="w-full cursor-pointer appearance-none rounded-lg border border-transparent bg-stone-100/80 py-2 pl-3 pr-8 text-[11px] font-medium text-stone-700 outline-none transition-colors hover:bg-stone-100 focus:border-amber-300 dark:bg-white/[0.05] dark:text-stone-300 dark:hover:bg-white/[0.08]"
                   value={prForFilter}
                   onChange={(e) => setPrForFilter(e.target.value as any)}
                 >
@@ -826,13 +833,13 @@ export default function RequisitionList({
                   <option value="Manila">Manila PRs</option>
                   <option value="Warehouse">Warehouse Withdrawal PRs</option>
                 </select>
-                <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" size={14} />
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" size={13} />
               </div>
 
               {/* Status Filter */}
-              <div className="relative">
+              <div className="relative sm:w-40">
                 <select 
-                  className="w-full px-3.5 py-2.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl text-xs font-semibold text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-amber-500/20 appearance-none shadow-xs transition-all cursor-pointer"
+                  className="w-full cursor-pointer appearance-none rounded-lg border border-transparent bg-stone-100/80 py-2 pl-3 pr-8 text-[11px] font-medium text-stone-700 outline-none transition-colors hover:bg-stone-100 focus:border-amber-300 dark:bg-white/[0.05] dark:text-stone-300 dark:hover:bg-white/[0.08]"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as any)}
                 >
@@ -845,7 +852,7 @@ export default function RequisitionList({
                   <option value="Rejected">Rejected</option>
                   <option value="For Justification">For Justification</option>
                 </select>
-                <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" size={14} />
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" size={13} />
               </div>
             </div>
 
@@ -860,10 +867,10 @@ export default function RequisitionList({
                     setSearchQuery('');
                     if (isAdmin) setDeptFilter('All');
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-stone-200/70 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 text-[10px] font-black uppercase tracking-wider transition-colors flex items-center gap-1 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
                 >
                   <X size={12} />
-                  <span>Clear Filters</span>
+                  <span>Clear filters</span>
                 </button>
               </div>
             )}
@@ -889,39 +896,39 @@ export default function RequisitionList({
                 animate={{ opacity: 1, y: 0 }}
                 exit={isLightestMode ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }}
                 transition={isLightestMode ? { duration: 0 } : { delay: Math.min(index * 0.05, 0.3) }}
-                className="bg-white/70 dark:bg-stone-900/70 backdrop-blur-sm rounded-2xl border-t border-b border-stone-200 dark:border-stone-800 shadow-sm overflow-hidden transition-all hover:shadow-md"
+                className="overflow-hidden rounded-xl border border-stone-200/80 bg-white transition-colors hover:border-stone-300 dark:border-white/[0.07] dark:bg-stone-900/80 dark:hover:border-white/[0.12]"
               >
-                <div className="p-4 active:bg-stone-50 dark:active:bg-stone-800 cursor-pointer" onClick={() => toggleExpand(req.id)}>
+                <div className="cursor-pointer p-4 active:bg-stone-50 dark:active:bg-white/[0.03]" onClick={() => toggleExpand(req.id)}>
                   <div className="flex justify-between items-start mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono font-bold bg-stone-100 dark:bg-stone-800 px-2 py-1 rounded-md text-stone-500 dark:text-stone-400">{req.id}</span>
+                      <span className="rounded-md bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-stone-500 dark:bg-white/[0.06] dark:text-stone-400">{req.id}</span>
                       {req.id.includes('-WH-') && (
-                        <span className="flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-md text-[8px] font-black uppercase tracking-widest">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
                           <Package size={10} /> Warehouse
                         </span>
                       )}
-                      <span className={`px-2 py-1 rounded-full text-[9px] font-black uppercase ${getStatusColor(req.status)}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${getStatusColor(req.status)}`}>
                         {req.status}
                       </span>
                       {isAdmin && (defaultDept === null || req.department !== defaultDept) && req.status === 'Pending' && (
-                        <div className="flex items-center gap-1 px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-md text-[8px] font-black uppercase tracking-widest">
+                        <div className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
                           <ShieldCheck size={10} /> Admin
                         </div>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className={`text-[9px] font-bold px-2 py-1 rounded-md uppercase ${getRemarkColor(req.remarks)}`}>
+                      <div className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${getRemarkColor(req.remarks)}`}>
                         {req.remarks}
                       </div>
                       {req.prFor && (
-                        <div className={`text-[9px] font-bold px-2 py-1 rounded-md uppercase flex items-center gap-1 ${
+                        <div className={`text-[10px] font-bold px-2 py-1 rounded-md uppercase flex items-center gap-1 ${
                           req.prFor === 'Manila'
                             ? 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800'
                             : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400'
                         }`}>
                           {req.prFor}
                           {req.prFor === 'Manila' && req.items && req.items.length > 0 && (
-                            <span className="ml-0.5 text-[8px] opacity-90 font-black">
+                            <span className="ml-0.5 text-[10px] opacity-90 font-extrabold">
                               ({req.items.filter(it => !it.rejected && (it.received || it.completed)).length}/{req.items.filter(it => !it.rejected).length})
                             </span>
                           )}
@@ -973,7 +980,7 @@ export default function RequisitionList({
                               e.stopPropagation();
                               handleOpenTransferModal(req.id);
                             }}
-                            className="min-h-[32px] px-2.5 py-1 text-[9px] font-black uppercase tracking-wider rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+                            className="min-h-[32px] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
                             title="Transfer items from this requisition to another request"
                             aria-label={`Transfer items from requisition ${req.id}`}
                           >
@@ -986,7 +993,7 @@ export default function RequisitionList({
                               e.stopPropagation();
                               handleOpenCombineModal(req.id);
                             }}
-                            className="min-h-[32px] px-2.5 py-1 text-[9px] font-black uppercase tracking-wider rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+                            className="min-h-[32px] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
                             title="Combine this requisition with another request"
                             aria-label={`Combine requisition ${req.id} with another`}
                           >
@@ -999,7 +1006,7 @@ export default function RequisitionList({
                               e.stopPropagation(); 
                               setPrintingReq(req); 
                             }}
-                            className="min-h-[32px] px-2.5 py-1 text-[9px] font-black uppercase tracking-wider rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+                            className="min-h-[32px] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
                             title="Print Official Hotel Requisition Voucher"
                             aria-label={`Print voucher for requisition ${req.id}`}
                           >
@@ -1013,7 +1020,7 @@ export default function RequisitionList({
                               e.stopPropagation(); 
                               setModalEditingReq(req); 
                             }}
-                            className="min-h-[32px] px-2.5 py-1 text-[9px] font-black uppercase tracking-wider rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-all flex items-center gap-1.5 shadow-2xs active:scale-95"
+                            className="min-h-[32px] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-all flex items-center gap-1.5 shadow-2xs active:scale-95"
                             title="Edit any detail (Department, Status, Dates, Requester, Items, Remarks)"
                             aria-label={`Edit any detail for requisition ${req.id}`}
                           >
@@ -1070,7 +1077,7 @@ export default function RequisitionList({
                               ? 'bg-orange-50 border-orange-100' 
                               : 'bg-red-50 border-red-100'
                           }`}>
-                            <h4 className={`text-[8px] font-black uppercase tracking-widest mb-1 flex items-center gap-1 ${
+                            <h4 className={`text-[11px] font-semibold uppercase tracking-[0.12em] mb-1 flex items-center gap-1 ${
                               req.status === 'For Justification' ? 'text-orange-700' : 'text-red-700'
                             }`}>
                               <AlertTriangle size={10} /> {req.status} Reason
@@ -1084,7 +1091,7 @@ export default function RequisitionList({
                         {isCurrentlyEditing ? (
                           <div className="bg-white dark:bg-stone-900 p-4 rounded-xl border border-maroon-bg/30 dark:border-gold-bg/30 space-y-3.5 shadow-sm">
                             <div className="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
-                              <h4 className="text-[10px] font-black text-maroon-bg dark:text-gold-text uppercase tracking-widest flex items-center gap-1.5">
+                              <h4 className="text-[10px] font-extrabold text-maroon-bg dark:text-gold-text uppercase tracking-widest flex items-center gap-1.5">
                                 <PenTool size={12} /> Edit Requisition Details
                               </h4>
                               {isAdmin && (
@@ -1094,7 +1101,7 @@ export default function RequisitionList({
                                     setModalEditingReq(req);
                                     cancelEditing();
                                   }}
-                                  className="text-[9px] font-black text-amber-700 dark:text-amber-300 hover:underline uppercase flex items-center gap-1"
+                                  className="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 hover:underline uppercase flex items-center gap-1"
                                 >
                                   <Sparkles size={11} /> Open in Modal Editor
                                 </button>
@@ -1104,7 +1111,7 @@ export default function RequisitionList({
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               {/* Department */}
                               <div className="space-y-1">
-                                <label className="block text-[8px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest">Department</label>
+                                <label className="block text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest">Department</label>
                                 <select
                                   value={editDepartment}
                                   onChange={(e) => setEditDepartment(e.target.value as Department)}
@@ -1118,7 +1125,7 @@ export default function RequisitionList({
 
                               {/* Status */}
                               <div className="space-y-1">
-                                <label className="block text-[8px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest">Status</label>
+                                <label className="block text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest">Status</label>
                                 <select
                                   value={editStatus}
                                   onChange={(e) => setEditStatus(e.target.value as RequestStatus)}
@@ -1133,13 +1140,13 @@ export default function RequisitionList({
                               {/* Request Date & Time */}
                               <div className="space-y-1 sm:col-span-2">
                                 <div className="flex items-center justify-between">
-                                  <label className="block text-[8px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest flex items-center gap-1">
+                                  <label className="block text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest flex items-center gap-1">
                                     <Calendar size={10} className="text-maroon-bg dark:text-gold-text" /> Request Date & Time
                                   </label>
                                   <button
                                     type="button"
                                     onClick={() => setEditDate(formatForDateTimeLocal(new Date().toISOString()))}
-                                    className="text-[8px] font-black text-maroon-bg dark:text-gold-text hover:underline uppercase tracking-wider bg-stone-100 dark:bg-stone-800 px-2 py-0.5 rounded transition-colors"
+                                    className="text-[10px] font-extrabold text-maroon-bg dark:text-gold-text hover:underline uppercase tracking-wider bg-stone-100 dark:bg-stone-800 px-2 py-0.5 rounded transition-colors"
                                   >
                                     Set to Now
                                   </button>
@@ -1154,7 +1161,7 @@ export default function RequisitionList({
 
                               {/* PR For */}
                               <div className="space-y-1">
-                                <label className="block text-[8px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest">PR For (Local / Manila)</label>
+                                <label className="block text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest">PR For (Local / Manila)</label>
                                 <select 
                                   value={editPrFor}
                                   onChange={(e) => setEditPrFor(e.target.value as PRForType)}
@@ -1167,7 +1174,7 @@ export default function RequisitionList({
 
                               {/* Requester Name */}
                               <div className="space-y-1">
-                                <label className="block text-[8px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest">Requester Name</label>
+                                <label className="block text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest">Requester Name</label>
                                 <input 
                                   type="text"
                                   value={editRequester}
@@ -1179,7 +1186,7 @@ export default function RequisitionList({
 
                               {/* Purpose / Remarks */}
                               <div className="space-y-1">
-                                <label className="block text-[8px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest">Purpose / Category</label>
+                                <label className="block text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest">Purpose / Category</label>
                                 <select
                                   value={editRemarks}
                                   onChange={(e) => setEditRemarks(e.target.value)}
@@ -1195,7 +1202,7 @@ export default function RequisitionList({
 
                               {/* Event Date */}
                               <div className="space-y-1">
-                                <label className="block text-[8px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest">Event Date (Optional)</label>
+                                <label className="block text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest">Event Date (Optional)</label>
                                 <input 
                                   type="date"
                                   value={editEventDate}
@@ -1206,7 +1213,7 @@ export default function RequisitionList({
 
                               {/* Request Description */}
                               <div className="space-y-1 sm:col-span-2">
-                                <label className="block text-[8px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest">Request Details / Reason</label>
+                                <label className="block text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest">Request Details / Reason</label>
                                 <input 
                                   type="text"
                                   value={editDescription}
@@ -1219,7 +1226,7 @@ export default function RequisitionList({
                               {/* Rejection / Justification Remarks */}
                               {(editStatus === 'Rejected' || editStatus === 'For Justification') && (
                                 <div className="space-y-1 sm:col-span-2">
-                                  <label className="block text-[8px] font-black text-red-500 dark:text-red-400 uppercase tracking-widest flex items-center gap-1">
+                                  <label className="block text-[10px] font-extrabold text-red-500 dark:text-red-400 uppercase tracking-widest flex items-center gap-1">
                                     <AlertTriangle size={10} /> Reason for {editStatus}
                                   </label>
                                   <input 
@@ -1235,7 +1242,7 @@ export default function RequisitionList({
                           </div>
                         ) : req.description && (
                           <div className="bg-stone-100/50 p-3 rounded-lg border border-stone-200/50">
-                            <h4 className="text-[8px] font-black text-stone-400 uppercase tracking-widest mb-1 flex items-center gap-1">
+                            <h4 className="text-[10px] font-extrabold text-stone-400 uppercase tracking-widest mb-1 flex items-center gap-1">
                               <PenTool size={10} /> Request Details
                             </h4>
                             <p className="text-xs font-bold text-stone-800 uppercase leading-tight">{req.description}</p>
@@ -1244,7 +1251,7 @@ export default function RequisitionList({
 
                         {req.attachment && (isAdmin || req.department === defaultDept) && (console.log('Attachment found:', req.attachment, 'isAdmin:', isAdmin, 'department:', req.department, 'defaultDept:', defaultDept), true) && (
                           <div className="bg-stone-100/50 p-3 rounded-lg border border-stone-200/50">
-                            <h4 className="text-[8px] font-black text-stone-400 uppercase tracking-widest mb-1 flex items-center gap-1">
+                            <h4 className="text-[10px] font-extrabold text-stone-400 uppercase tracking-widest mb-1 flex items-center gap-1">
                               <Paperclip size={10} /> Attachment
                             </h4>
                             <button onClick={() => setSelectedAttachment(req.attachment!)} className="text-xs font-bold text-maroon-bg uppercase underline">
@@ -1255,12 +1262,12 @@ export default function RequisitionList({
 
                         <div className="bg-white p-3 rounded-lg border border-stone-200 space-y-2.5 shadow-sm">
                           <div className="flex justify-between items-center mb-0.5">
-                            <h4 className="text-[9px] font-black text-stone-400 uppercase tracking-widest">Requested Items</h4>
+                            <h4 className="text-[10px] font-extrabold text-stone-400 uppercase tracking-widest">Requested Items</h4>
                             <div className="flex items-center gap-2">
                               {isAdmin && (
                                 <button 
                                   onClick={(e) => { e.stopPropagation(); setModalEditingReq(req); }}
-                                  className="min-h-[30px] px-2.5 py-1 text-[8px] font-black text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors flex items-center gap-1 uppercase tracking-tight shadow-2xs"
+                                  className="min-h-[30px] px-2.5 py-1 text-[10px] font-extrabold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors flex items-center gap-1 uppercase tracking-tight shadow-2xs"
                                   aria-label={`Open Full Editor for requisition ${req.id}`}
                                 >
                                   <Sparkles size={10} className="text-amber-600 dark:text-gold-text" /> Modal Editor
@@ -1269,7 +1276,7 @@ export default function RequisitionList({
                               {isEditable && !isCurrentlyEditing && (
                                 <button 
                                   onClick={(e) => { e.stopPropagation(); startEditing(req); }}
-                                  className="min-h-[30px] px-2.5 py-1 text-[8px] font-bold text-maroon-bg/80 hover:text-maroon-bg dark:text-gold-text flex items-center gap-1 uppercase tracking-tight transition-colors bg-stone-50 dark:bg-stone-800 rounded-lg border border-stone-200 dark:border-stone-700"
+                                  className="min-h-[30px] px-2.5 py-1 text-[10px] font-bold text-maroon-bg/80 hover:text-maroon-bg dark:text-gold-text flex items-center gap-1 uppercase tracking-tight transition-colors bg-stone-50 dark:bg-stone-800 rounded-lg border border-stone-200 dark:border-stone-700"
                                   aria-label={`Edit requisition ${req.id}`}
                                 >
                                   <Edit3 size={10} /> Quick Edit
@@ -1289,10 +1296,10 @@ export default function RequisitionList({
                               <div className="p-3 mb-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50">
                                 <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
                                   <div className="flex items-center gap-2">
-                                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
                                       <PackageCheck size={14} className="text-amber-700 dark:text-gold-text" /> Manila Items Receiving Status
                                     </span>
-                                    <span className={`text-[8px] font-black px-2 py-0.5 rounded-md uppercase tracking-tight ${
+                                    <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-tight ${
                                       allManilaReceived 
                                         ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300'
                                         : receivedManilaCount > 0
@@ -1312,7 +1319,7 @@ export default function RequisitionList({
                                             e.stopPropagation();
                                             handleMarkAllItemsReceived(req, true);
                                           }}
-                                          className="text-[8px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-amber-200 dark:border-stone-700 text-amber-900 dark:text-stone-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition-all shadow-xs flex items-center gap-1"
+                                          className="text-[11px] font-semibold uppercase tracking-[0.08em] px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-amber-200 dark:border-stone-700 text-amber-900 dark:text-stone-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition-all shadow-xs flex items-center gap-1"
                                         >
                                           <Check size={10} /> Mark All Received
                                         </button>
@@ -1323,7 +1330,7 @@ export default function RequisitionList({
                                             e.stopPropagation();
                                             handleMarkAllItemsReceived(req, false);
                                           }}
-                                          className="text-[8px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700 transition-all shadow-xs"
+                                          className="text-[11px] font-semibold uppercase tracking-[0.08em] px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700 transition-all shadow-xs"
                                         >
                                           Reset All
                                         </button>
@@ -1350,7 +1357,7 @@ export default function RequisitionList({
                                         e.stopPropagation();
                                         handleStatusUpdate(req.id, 'Completed');
                                       }}
-                                      className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[9px] uppercase tracking-wider shadow-sm transition-colors flex items-center gap-1"
+                                      className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[10px] uppercase tracking-wider shadow-sm transition-colors flex items-center gap-1"
                                     >
                                       <CheckCircle2 size={10} /> Mark Request as Completed
                                     </button>
@@ -1361,7 +1368,7 @@ export default function RequisitionList({
                           })()}
 
                           <div className="space-y-3">
-                            <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-400">
+                            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.08em] text-amber-800 dark:text-amber-400">
                               <span className="flex items-center gap-1">
                                 <ArrowDownAZ size={11} className="text-amber-600 dark:text-amber-400" />
                                 Requested Items • Food → Beverages → Non-Food → Office Supplies (A–Z)
@@ -1379,7 +1386,7 @@ export default function RequisitionList({
                                       <span className={`${i.rejected ? 'line-through text-stone-400' : 'text-stone-800 dark:text-stone-200'} font-bold text-xs uppercase`}>
                                         {i.name}
                                       </span>
-                                      <span className={`text-[7px] font-black px-1.5 py-0.5 rounded-sm uppercase tracking-tighter border flex items-center gap-1 ${catStyle.badgeClass}`}>
+                                      <span className={`text-[7px] font-extrabold px-1.5 py-0.5 rounded-sm uppercase tracking-tighter border flex items-center gap-1 ${catStyle.badgeClass}`}>
                                         <span className={`w-1 h-1 rounded-full ${catStyle.dotClass}`} />
                                         {itemCat}
                                       </span>
@@ -1388,7 +1395,7 @@ export default function RequisitionList({
                                         const isWarehouseReq = req.id.includes('-WH-') || req.prFor === 'Warehouse';
                                         const itemSrc = isReqManila ? 'Purchase' : (isWarehouseReq || i.source === 'Warehouse' ? 'Warehouse' : (i.source || 'Purchase'));
                                         return (
-                                          <span className={`text-[7px] font-black px-1.5 py-0.5 rounded-sm uppercase tracking-tighter ${
+                                          <span className={`text-[7px] font-extrabold px-1.5 py-0.5 rounded-sm uppercase tracking-tighter ${
                                             itemSrc === 'Purchase' ? 'bg-amber-100 text-amber-700 border border-amber-200' : 'bg-blue-50 text-blue-700 border border-blue-100'
                                           }`}>
                                             {itemSrc}
@@ -1396,35 +1403,35 @@ export default function RequisitionList({
                                         );
                                       })()}
                                       {!isCurrentlyEditing && i.source === 'Purchase' && i.bought && (
-                                        <span className="text-[7px] font-black px-1.5 py-0.5 rounded-sm uppercase tracking-tighter bg-green-100 text-green-700 border border-green-200">
+                                        <span className="text-[7px] font-extrabold px-1.5 py-0.5 rounded-sm uppercase tracking-tighter bg-green-100 text-green-700 border border-green-200">
                                           BOUGHT
                                         </span>
                                       )}
                                       {!isCurrentlyEditing && (i.received || i.completed) && (
-                                        <span className="text-[7px] font-black px-1.5 py-0.5 rounded-sm uppercase tracking-tighter bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 flex items-center gap-1">
+                                        <span className="text-[7px] font-extrabold px-1.5 py-0.5 rounded-sm uppercase tracking-tighter bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 flex items-center gap-1">
                                           <CheckCircle2 size={8} /> RECEIVED
                                         </span>
                                       )}
                                       {!isCurrentlyEditing && i.rejected && (
-                                        <span className="text-[7px] font-black px-1.5 py-0.5 rounded-sm uppercase tracking-tighter bg-red-100 text-red-700 border border-red-200">
+                                        <span className="text-[7px] font-extrabold px-1.5 py-0.5 rounded-sm uppercase tracking-tighter bg-red-100 text-red-700 border border-red-200">
                                           REJECTED
                                         </span>
                                       )}
                                       {!isCurrentlyEditing && !i.rejected && i.originalQuantity !== undefined && i.originalQuantity !== i.quantity && (
-                                        <span className="text-[7px] font-black px-1.5 py-0.5 rounded-sm uppercase tracking-tighter bg-orange-100 text-orange-700 border border-orange-200">
+                                        <span className="text-[7px] font-extrabold px-1.5 py-0.5 rounded-sm uppercase tracking-tighter bg-orange-100 text-orange-700 border border-orange-200">
                                           DECREASED
                                         </span>
                                       )}
                                     </div>
-                                    <div className="text-[9px] text-stone-400 font-bold uppercase flex items-center gap-2 flex-wrap">
+                                    <div className="text-[10px] text-stone-400 font-bold uppercase flex items-center gap-2 flex-wrap">
                                       <span>{i.unit}</span>
                                       {!isCurrentlyEditing && i.soh !== undefined && (
-                                        <span className="bg-stone-100 dark:bg-stone-900 px-1.5 py-0.5 rounded text-[8px] font-black text-stone-600 dark:text-stone-400">
+                                        <span className="bg-stone-100 dark:bg-stone-900 px-1.5 py-0.5 rounded text-[10px] font-extrabold text-stone-600 dark:text-stone-400">
                                           SOH: {i.soh}
                                         </span>
                                       )}
                                       {!isCurrentlyEditing && (i.received || i.completed) && i.receivedAt && (
-                                        <span className="text-[8px] font-medium text-emerald-700 dark:text-emerald-400">
+                                        <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
                                           • Received {new Date(i.receivedAt).toLocaleDateString()}{i.receivedBy ? ` (${i.receivedBy})` : ''}
                                         </span>
                                       )}
@@ -1436,7 +1443,7 @@ export default function RequisitionList({
                                         <div className="flex items-center justify-between gap-2">
                                          <div className="flex items-center gap-2 flex-wrap">
                                            <div>
-                                             <label className="block text-[8px] font-black text-stone-400 uppercase tracking-widest">QTY</label>
+                                             <label className="block text-[10px] font-extrabold text-stone-400 uppercase tracking-widest">QTY</label>
                                              <input 
                                                type="text"
                                                inputMode="decimal"
@@ -1453,7 +1460,7 @@ export default function RequisitionList({
                                              />
                                            </div>
                                            <div>
-                                             <label className="block text-[8px] font-black text-stone-400 uppercase tracking-widest">SOH</label>
+                                             <label className="block text-[10px] font-extrabold text-stone-400 uppercase tracking-widest">SOH</label>
                                              <input 
                                                type="number"
                                                min="0"
@@ -1465,7 +1472,7 @@ export default function RequisitionList({
                                            </div>
                                            {(req.prFor === 'Manila' || editPrFor === 'Manila') && (
                                              <div>
-                                               <label className="block text-[8px] font-black text-stone-400 uppercase tracking-widest">STATUS</label>
+                                               <label className="block text-[10px] font-extrabold text-stone-400 uppercase tracking-widest">STATUS</label>
                                                <button
                                                  type="button"
                                                  onClick={() => handleToggleEditItemReceived(i.id)}
@@ -1501,14 +1508,14 @@ export default function RequisitionList({
                                       <div className="flex items-center gap-2">
                                         <div className="flex items-center gap-1.5">
                                           {i.rejected ? (
-                                            <span className="font-black text-stone-400 line-through">x{i.originalQuantity || i.quantity}</span>
+                                            <span className="font-extrabold text-stone-400 line-through">x{i.originalQuantity || i.quantity}</span>
                                           ) : i.originalQuantity !== undefined && i.originalQuantity !== i.quantity ? (
                                             <>
                                               <span className="text-stone-400 line-through text-[10px]">x{i.originalQuantity}</span>
-                                              <span className="font-black text-orange-700 dark:text-orange-400">x{i.quantity}</span>
+                                              <span className="font-extrabold text-orange-700 dark:text-orange-400">x{i.quantity}</span>
                                             </>
                                           ) : (
-                                            <span className="font-black maroon-text dark:text-gold-text">x{i.quantity}</span>
+                                            <span className="font-extrabold maroon-text dark:text-gold-text">x{i.quantity}</span>
                                           )}
                                         </div>
 
@@ -1520,7 +1527,7 @@ export default function RequisitionList({
                                               e.stopPropagation();
                                               handleToggleItemReceived(req, i.id);
                                             }}
-                                            className={`px-2.5 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-xs ${
+                                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold uppercase tracking-[0.08em] flex items-center gap-1.5 transition-all shadow-xs ${
                                               (i.received || i.completed)
                                                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-700/20'
                                                 : 'bg-stone-50 hover:bg-emerald-50 dark:bg-stone-800 dark:hover:bg-emerald-950/40 text-stone-600 dark:text-stone-300 hover:text-emerald-700 dark:hover:text-emerald-400 border border-stone-200 dark:border-stone-700 hover:border-emerald-300 dark:hover:border-emerald-700'
@@ -1541,7 +1548,7 @@ export default function RequisitionList({
                                               e.stopPropagation();
                                               handleOpenTransferModal(req.id, i.id);
                                             }}
-                                            className="px-2 py-1.5 rounded-lg text-[9px] font-bold text-stone-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-transparent hover:border-blue-200 transition-colors flex items-center gap-1 cursor-pointer"
+                                            className="px-2 py-1.5 rounded-lg text-[10px] font-bold text-stone-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-transparent hover:border-blue-200 transition-colors flex items-center gap-1 cursor-pointer"
                                             title={`Transfer "${i.name}" to another request`}
                                             aria-label={`Transfer ${i.name} to another request`}
                                           >
@@ -1557,7 +1564,7 @@ export default function RequisitionList({
                                 {/* Item level remarks */}
                                 {!isCurrentlyEditing && i.remarks && (
                                   <div className="mt-1.5 text-[10px] text-stone-500 dark:text-stone-400 font-bold uppercase bg-stone-50 dark:bg-stone-900 px-2.5 py-1 rounded border border-stone-200/50 dark:border-stone-800">
-                                    <span className="text-[8px] text-stone-400 mr-1.5">Remarks:</span> {i.remarks}
+                                    <span className="text-[10px] text-stone-400 mr-1.5">Remarks:</span> {i.remarks}
                                   </div>
                                 )}
 
@@ -1566,7 +1573,7 @@ export default function RequisitionList({
                                   <div className="mt-1 flex items-start gap-1 text-[10px] text-orange-700 dark:text-orange-400 bg-orange-50/50 dark:bg-orange-950/20 px-2 py-1 rounded border border-orange-100/50 dark:border-orange-900/30">
                                     <MessageSquare size={10} className="mt-0.5 flex-shrink-0 text-orange-500" />
                                     <span>
-                                      <strong className="font-black uppercase tracking-tight text-[8px] mr-1">Admin Remark:</strong> 
+                                      <strong className="font-extrabold uppercase tracking-tight text-[10px] mr-1">Admin Remark:</strong> 
                                       {i.adminRemarks}
                                     </span>
                                   </div>
@@ -1581,7 +1588,7 @@ export default function RequisitionList({
                                           e.stopPropagation();
                                           handleAdminItemAction(req, i.id, 'reset');
                                         }}
-                                        className="text-[8px] font-black uppercase text-blue-700 hover:text-blue-900 bg-blue-50 dark:bg-blue-950/30 px-2 py-1 rounded border border-blue-100 dark:border-blue-900 flex items-center gap-1"
+                                        className="text-[10px] font-extrabold uppercase text-blue-700 hover:text-blue-900 bg-blue-50 dark:bg-blue-950/30 px-2 py-1 rounded border border-blue-100 dark:border-blue-900 flex items-center gap-1"
                                       >
                                         <RefreshCw size={8} /> Restore Item
                                       </button>
@@ -1594,7 +1601,7 @@ export default function RequisitionList({
                                             setAdminFormQty(Math.max(0.01, i.quantity > 1 ? i.quantity - 1 : Math.round(i.quantity * 50) / 100));
                                             setAdminFormRemarks('');
                                           }}
-                                          className="text-[8px] font-black uppercase text-orange-700 hover:text-orange-900 bg-orange-50 dark:bg-orange-950/30 px-2 py-1 rounded border border-orange-100 dark:border-orange-900/50"
+                                          className="text-[10px] font-extrabold uppercase text-orange-700 hover:text-orange-900 bg-orange-50 dark:bg-orange-950/30 px-2 py-1 rounded border border-orange-100 dark:border-orange-900/50"
                                         >
                                           Decrease Qty
                                         </button>
@@ -1605,7 +1612,7 @@ export default function RequisitionList({
                                             setAdminFormQty(1);
                                             setAdminFormRemarks('');
                                           }}
-                                          className="text-[8px] font-black uppercase text-red-700 hover:text-red-900 bg-red-50 dark:bg-red-950/30 px-2 py-1 rounded border border-red-100 dark:border-red-900/50"
+                                          className="text-[10px] font-extrabold uppercase text-red-700 hover:text-red-900 bg-red-50 dark:bg-red-950/30 px-2 py-1 rounded border border-red-100 dark:border-red-900/50"
                                         >
                                           Reject Item
                                         </button>
@@ -1619,14 +1626,14 @@ export default function RequisitionList({
                                   <div className="mt-2.5 p-3 bg-stone-50 dark:bg-stone-900/60 rounded-xl border border-stone-200 dark:border-stone-800 space-y-2.5">
                                     <div className="flex items-center gap-1.5">
                                       <ShieldCheck size={12} className="text-orange-500" />
-                                      <span className="text-[9px] font-black uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                                      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-500 dark:text-stone-400">
                                         Admin Action: {adminItemForm.type === 'decrease' ? 'Decrease Quantity' : 'Reject Item'}
                                       </span>
                                     </div>
 
                                     {adminItemForm.type === 'decrease' && (
                                       <div className="space-y-1">
-                                        <label className="block text-[8px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest">
+                                        <label className="block text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest">
                                           New Quantity (Current: {i.quantity})
                                         </label>
                                         <input 
@@ -1645,7 +1652,7 @@ export default function RequisitionList({
                                     )}
 
                                     <div className="space-y-1">
-                                      <label className="block text-[8px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest">
+                                      <label className="block text-[10px] font-extrabold text-stone-400 dark:text-stone-500 uppercase tracking-widest">
                                         Remarks / Justification
                                       </label>
                                       <input 
@@ -1663,7 +1670,7 @@ export default function RequisitionList({
                                           e.stopPropagation();
                                           setAdminItemForm(null);
                                         }}
-                                        className="px-2.5 py-1 text-[9px] font-black uppercase text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 rounded"
+                                        className="px-2.5 py-1 text-[10px] font-extrabold uppercase text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 rounded"
                                       >
                                         Cancel
                                       </button>
@@ -1683,7 +1690,7 @@ export default function RequisitionList({
                                           );
                                           setAdminItemForm(null);
                                         }}
-                                        className="px-3 py-1 text-[9px] font-black uppercase maroon-bg text-white dark:bg-gold-text dark:text-stone-950 rounded shadow-sm"
+                                        className="px-3 py-1 text-[10px] font-extrabold uppercase maroon-bg text-white dark:bg-gold-text dark:text-stone-950 rounded shadow-sm"
                                       >
                                         Confirm
                                       </button>
@@ -1720,7 +1727,7 @@ export default function RequisitionList({
                                               >
                                                   <div className="w-6 h-6 flex items-center justify-center rounded-lg bg-red-50 text-red-700 transition-colors group-hover:bg-maroon-bg group-hover:text-gold-text"><Plus size={12} strokeWidth={3} /></div>
                                                   <div className="flex-1">
-                                                      <p className="text-[7px] font-black text-red-700 uppercase tracking-widest">Use Custom</p>
+                                                      <p className="text-[7px] font-extrabold text-red-700 uppercase tracking-widest">Use Custom</p>
                                                       <p className="text-[10px] font-bold maroon-text italic leading-none">"{newItemName}"</p>
                                                   </div>
                                               </button>
@@ -1729,7 +1736,7 @@ export default function RequisitionList({
                                                       <div className="w-6 h-6 flex items-center justify-center rounded-lg bg-stone-100 text-stone-400 transition-colors group-hover:bg-maroon-bg group-hover:text-gold-text"><Layers size={12} /></div>
                                                       <div className="flex-1">
                                                           <p className="text-[10px] font-bold text-stone-800 leading-tight">{item.name}</p>
-                                                          <p className="text-[8px] font-bold text-stone-400 mt-0.5 uppercase tracking-widest">{item.stock} {item.unit} available</p>
+                                                          <p className="text-[10px] font-bold text-stone-400 mt-0.5 uppercase tracking-widest">{item.stock} {item.unit} available</p>
                                                       </div>
                                                   </button>
                                               ))}
@@ -1794,7 +1801,7 @@ export default function RequisitionList({
                               <button 
                                 onClick={(e) => { e.stopPropagation(); handleStatusUpdate(req.id, nextStatus); }}
                                 disabled={isProcessing}
-                                className={`w-full py-4 rounded-xl font-black text-[10px] flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-lg border disabled:opacity-50 ${
+                                className={`w-full py-4 rounded-xl font-extrabold text-[10px] flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-lg border disabled:opacity-50 ${
                                   isReleaseAction 
                                     ? 'bg-blue-600 text-white border-blue-700 hover:bg-blue-700' 
                                     : 'maroon-accent-bg gold-text border-red-900/10'
@@ -1831,7 +1838,7 @@ export default function RequisitionList({
             className="py-20 text-center bg-white rounded-2xl border border-stone-100 border-dashed"
           >
             <Search className="mx-auto mb-2 text-stone-200" size={32} />
-            <p className="text-stone-400 text-[10px] font-black uppercase tracking-[0.3em]">No requisitions found</p>
+            <p className="text-stone-400 text-[10px] font-extrabold uppercase tracking-[0.3em]">No requisitions found</p>
           </motion.div>
         )}
       </div>
@@ -1841,26 +1848,26 @@ export default function RequisitionList({
       {/* Status Update Confirmation Modal */}
       {confirmAction && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white w-full max-w-sm rounded-[32px] overflow-hidden shadow-2xl border border-stone-100 animate-in zoom-in-95 duration-300">
+          <div className="bg-white w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl border border-stone-100 animate-in zoom-in-95 duration-300">
             <div className="p-8 text-center">
               <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <ShieldCheck size={32} />
               </div>
-              <h3 className="text-xl font-black text-stone-900 uppercase tracking-tight mb-2">Update Status?</h3>
+              <h3 className="text-xl font-extrabold text-stone-900 uppercase tracking-tight mb-2">Update Status?</h3>
               <p className="text-stone-500 text-xs font-medium leading-relaxed">
-                You are about to move requisition <span className="font-black text-stone-800">{confirmAction.id}</span> to <span className="font-black text-stone-800">{confirmAction.status}</span>.
+                You are about to move requisition <span className="font-extrabold text-stone-800">{confirmAction.id}</span> to <span className="font-extrabold text-stone-800">{confirmAction.status}</span>.
               </p>
             </div>
             <div className="flex border-t border-stone-100">
               <button 
                 onClick={() => setConfirmAction(null)}
-                className="flex-1 py-5 text-stone-400 text-[10px] font-black uppercase tracking-widest hover:bg-stone-50 transition-colors"
+                className="flex-1 py-5 text-stone-400 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-stone-50 transition-colors"
               >
                 Cancel
               </button>
               <button 
                 onClick={executeStatusUpdate}
-                className="flex-1 py-5 maroon-accent-bg gold-text text-[10px] font-black uppercase tracking-widest hover:bg-black transition-colors flex items-center justify-center gap-2"
+                className="flex-1 py-5 maroon-accent-bg gold-text text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-black transition-colors flex items-center justify-center gap-2"
               >
                 <CheckCircle2 size={14} />
                 Confirm
@@ -1873,14 +1880,14 @@ export default function RequisitionList({
       {/* Rejection Modal */}
       {rejectId && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white w-full max-w-sm rounded-[32px] overflow-hidden shadow-2xl border border-stone-100 animate-in zoom-in-95 duration-300">
+          <div className="bg-white w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl border border-stone-100 animate-in zoom-in-95 duration-300">
             <div className="p-8 text-center">
               <div className="w-16 h-16 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Ban size={32} />
               </div>
-              <h3 className="text-xl font-black text-stone-900 uppercase tracking-tight mb-2">Reject Request?</h3>
+              <h3 className="text-xl font-extrabold text-stone-900 uppercase tracking-tight mb-2">Reject Request?</h3>
               <p className="text-stone-500 text-xs font-medium leading-relaxed mb-6">
-                Provide a reason for rejecting requisition <span className="font-black text-stone-800">{rejectId}</span>.
+                Provide a reason for rejecting requisition <span className="font-extrabold text-stone-800">{rejectId}</span>.
               </p>
               
               <div className="relative mb-6">
@@ -1896,7 +1903,7 @@ export default function RequisitionList({
               <div className="grid grid-cols-2 gap-3">
                 <button 
                   onClick={() => setRejectionType('Rejected')}
-                  className={`py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border ${
+                  className={`py-3 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border ${
                     rejectionType === 'Rejected' 
                     ? 'bg-red-600 text-white border-red-600 shadow-md' 
                     : 'bg-white text-stone-400 border-stone-200 hover:border-red-200'
@@ -1906,7 +1913,7 @@ export default function RequisitionList({
                 </button>
                 <button 
                   onClick={() => setRejectionType('For Justification')}
-                  className={`py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border ${
+                  className={`py-3 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border ${
                     rejectionType === 'For Justification' 
                     ? 'bg-orange-500 text-white border-orange-500 shadow-md' 
                     : 'bg-white text-stone-400 border-stone-200 hover:border-orange-200'
@@ -1919,14 +1926,14 @@ export default function RequisitionList({
             <div className="flex border-t border-stone-100">
               <button 
                 onClick={() => { setRejectId(null); setRejectionReason(''); }}
-                className="flex-1 py-5 text-stone-400 text-[10px] font-black uppercase tracking-widest hover:bg-stone-50 transition-colors"
+                className="flex-1 py-5 text-stone-400 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-stone-50 transition-colors"
               >
                 Cancel
               </button>
               <button 
                 onClick={handleReject}
                 disabled={isProcessing || !rejectionReason.trim()}
-                className="flex-1 py-5 maroon-accent-bg gold-text text-[10px] font-black uppercase tracking-widest hover:bg-black transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                className="flex-1 py-5 maroon-accent-bg gold-text text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-black transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <CheckCircle2 size={14} />
                 Confirm
@@ -1939,26 +1946,26 @@ export default function RequisitionList({
       {/* Delete Confirmation Modal */}
       {confirmDelete && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white w-full max-w-sm rounded-[32px] overflow-hidden shadow-2xl border border-stone-100 animate-in zoom-in-95 duration-300">
+          <div className="bg-white w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl border border-stone-100 animate-in zoom-in-95 duration-300">
             <div className="p-8 text-center">
               <div className="w-16 h-16 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <AlertTriangle size={32} />
               </div>
-              <h3 className="text-xl font-black text-stone-900 uppercase tracking-tight mb-2">Delete Requisition?</h3>
+              <h3 className="text-xl font-extrabold text-stone-900 uppercase tracking-tight mb-2">Delete Requisition?</h3>
               <p className="text-stone-500 text-xs font-medium leading-relaxed">
-                Are you sure you want to delete requisition <span className="font-black text-stone-800">{confirmDelete}</span>? This action cannot be undone.
+                Are you sure you want to delete requisition <span className="font-extrabold text-stone-800">{confirmDelete}</span>? This action cannot be undone.
               </p>
             </div>
             <div className="flex border-t border-stone-100">
               <button 
                 onClick={() => setConfirmDelete(null)}
-                className="flex-1 py-5 text-stone-400 text-[10px] font-black uppercase tracking-widest hover:bg-stone-50 transition-colors"
+                className="flex-1 py-5 text-stone-400 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-stone-50 transition-colors"
               >
                 Cancel
               </button>
               <button 
                 onClick={executeDelete}
-                className="flex-1 py-5 bg-red-600 text-white text-[10px] font-black uppercase tracking-widest hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
+                className="flex-1 py-5 bg-red-600 text-white text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
               >
                 <Trash2 size={14} />
                 Delete

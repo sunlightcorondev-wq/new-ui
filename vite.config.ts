@@ -10,6 +10,8 @@ export default defineConfig(({ mode }) => {
         port: 3000,
         host: '0.0.0.0',
         hmr: false,
+        // Allow the sandbox preview host and any *.e2b.app origin to load the app.
+        allowedHosts: true,
       },
       plugins: [
         react(),

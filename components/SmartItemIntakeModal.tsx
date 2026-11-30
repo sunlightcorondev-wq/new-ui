@@ -467,8 +467,8 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-5 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden text-stone-900 dark:text-stone-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/55 backdrop-blur-xs p-3 sm:p-5 animate-in fade-in duration-200">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200/80 rounded-2xl shadow-[0_30px_80px_-30px_rgba(28,25,23,0.45)] dark:border-white/[0.08] max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden text-stone-900 dark:text-stone-100">
         
         {/* MODAL HEADER */}
         <div className="p-4 sm:p-5 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3 bg-stone-50/80 dark:bg-stone-950/60">
@@ -478,7 +478,7 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-black tracking-tight text-stone-900 dark:text-stone-100">
+                <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-stone-900 dark:text-stone-100">
                   {isReviewMode ? 'Review & Edit Scanned Items' : 'AI Smart Intake for Requisitions'}
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
@@ -513,7 +513,7 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
                 <button
                   type="button"
                   onClick={() => setActiveTab('image')}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     activeTab === 'image'
                       ? 'bg-white dark:bg-stone-800 text-stone-950 dark:text-stone-50 shadow-xs'
                       : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
@@ -525,7 +525,7 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
                 <button
                   type="button"
                   onClick={() => setActiveTab('text')}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     activeTab === 'text'
                       ? 'bg-white dark:bg-stone-800 text-stone-950 dark:text-stone-50 shadow-xs'
                       : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
@@ -552,7 +552,7 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
                         <button
                           type="button"
                           onClick={capturePhoto}
-                          className="px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-600 text-stone-950 font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg transition-transform active:scale-95 cursor-pointer"
+                          className="px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg transition-transform active:scale-95 cursor-pointer"
                         >
                           <Camera size={16} />
                           <span>Snap Photo</span>
@@ -612,7 +612,7 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
                           handleFileSelect(e.dataTransfer.files[0]);
                         }
                       }}
-                      className={`border-2 border-dashed rounded-3xl p-8 sm:p-12 text-center transition-all ${
+                      className={`border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center transition-all ${
                         isDragging
                           ? 'border-amber-500 bg-amber-500/5 scale-[1.01]'
                           : 'border-stone-300 dark:border-stone-700 hover:border-amber-400 dark:hover:border-amber-600 bg-stone-50/50 dark:bg-stone-950/40'
@@ -630,11 +630,11 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
                         }}
                       />
 
-                      <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center mb-4 shadow-xs">
+                      <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center mb-4 shadow-xs">
                         <Upload size={28} />
                       </div>
 
-                      <h4 className="text-sm sm:text-base font-black text-stone-900 dark:text-stone-100 mb-1">
+                      <h4 className="text-sm sm:text-base font-extrabold text-stone-900 dark:text-stone-100 mb-1">
                         Snap Photo or Upload Document
                       </h4>
                       <p className="text-xs text-stone-500 dark:text-stone-400 max-w-md mx-auto mb-5">
@@ -645,7 +645,7 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
                         <button
                           type="button"
                           onClick={startCamera}
-                          className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-sm transition-transform active:scale-95 cursor-pointer"
+                          className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 shadow-sm transition-transform active:scale-95 cursor-pointer"
                         >
                           <Camera size={15} />
                           <span>Take Photo (Camera)</span>
@@ -775,7 +775,7 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
               {/* REQUEST DETAILS / REASON */}
               <div className="bg-amber-500/5 dark:bg-amber-500/10 p-3 rounded-2xl border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex-1">
-                  <label className="block text-[9px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1 flex items-center gap-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-amber-700 dark:text-amber-400 mb-1 flex items-center gap-1.5">
                     <FileText size={11} /> Request Details / Reason
                   </label>
                   <input
@@ -795,7 +795,7 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
               <div className="border border-stone-200 dark:border-stone-800 rounded-2xl overflow-hidden shadow-2xs">
                 <div className="overflow-x-auto max-h-[380px]">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-stone-100 dark:bg-stone-950 text-[10px] uppercase font-black tracking-wider text-stone-600 dark:text-stone-400 sticky top-0 z-10 border-b border-stone-200 dark:border-stone-800">
+                    <thead className="bg-stone-100 dark:bg-stone-950 text-[10px] uppercase font-extrabold tracking-wider text-stone-600 dark:text-stone-400 sticky top-0 z-10 border-b border-stone-200 dark:border-stone-800">
                       <tr>
                         <th className="p-2.5 w-10 text-center">
                           <input
@@ -926,7 +926,7 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
                   type="button"
                   disabled={isProcessing || (activeTab === 'image' && !selectedImage) || (activeTab === 'text' && !rawText.trim())}
                   onClick={handleExtract}
-                  className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                 >
                   {isProcessing ? (
                     <>
@@ -965,7 +965,7 @@ function parseTextFallback(rawText: string): { items: Array<{ name: string; quan
                   type="button"
                   onClick={handleConfirmInsert}
                   disabled={extractedItems.filter(i => i.selected).length === 0}
-                  className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                 >
                   <Check size={16} />
                   <span>Insert Selected ({extractedItems.filter(i => i.selected).length}) Items into Request</span>

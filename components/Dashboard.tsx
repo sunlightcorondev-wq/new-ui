@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getWarehouseBatches } from '../services/database';
+import { PageHeader } from '../src/components/PageHeader';
 
 interface DashboardProps {
   inventory: InventoryItem[];
@@ -367,136 +368,114 @@ const Dashboard: React.FC<DashboardProps> = ({
     return Object.entries(statusCounts).map(([name, value]) => ({ name, value }));
   }, [deptRequisitions]);
 
-  const COLORS = ['#4a0404', '#d4af37', '#78716c', '#7f1d1d', '#14532d', '#1e3a8a', '#581c87', '#7c2d12'];
+  const COLORS = ['#4a0404', '#c5a028', '#a8a29e', '#7f1d1d', '#1c1917', '#d4a017', '#57534e', '#e2c15c'];
   const STATUS_COLORS = {
-    'Pending': '#f59e0b',
-    'For signing': '#8b5cf6',
-    'In Progress': '#3b82f6',
-    'For Pick Up': '#0ea5e9',
+    'Pending': '#d4a017',
+    'For signing': '#7c3aed',
+    'In Progress': '#0284c7',
+    'For Pick Up': '#d4a017',
     'Completed': '#10b981',
     'Rejected': '#ef4444',
     'For Justification': '#f43f5e'
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 px-1">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-        >
-          <h2 className="text-2xl md:text-3xl font-bold text-stone-900 dark:text-stone-100 tracking-tight [text-shadow:0_1px_2px_rgba(255,255,255,0.5)]">
-            Operations Hub
-          </h2>
-          <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            <span>Executive Dashboard</span>
-            <span aria-hidden="true">·</span>
-            <span>FEFO Shelf-Life Intelligence</span>
-            <span aria-hidden="true">·</span>
-            <span>{currentMonthName}</span>
-          </div>
-        </motion.div>
-        
-        <div className="flex items-center gap-2">
-          {fefoCounts.critical > 0 && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-              <span>{fefoCounts.critical} Critical FEFO Batches</span>
-            </div>
-          )}
-          <button 
-            onClick={fetchBatches}
-            className="flex items-center gap-2 text-[10px] text-stone-500 dark:text-stone-400 font-black uppercase tracking-widest bg-white/80 dark:bg-stone-900/80 backdrop-blur-sm px-4 py-2 rounded-xl border border-stone-200/50 dark:border-stone-800/50 shadow-sm hover:border-stone-300 dark:hover:border-stone-700 transition-colors"
-          >
-            <RefreshCw size={12} className={isLoadingBatches ? "animate-spin text-amber-600" : ""} />
-            Sync Batches
-          </button>
-        </div>
-      </div>
+    <div className="view-shell space-y-5">
+      <PageHeader
+        eyebrow={`Purchasing · ${currentMonthName}`}
+        title="Operations Hub"
+        description="Today's purchase requests, shelf-life risk and PAR-stock gaps in one place."
+        actions={
+          <>
+            {fefoCounts.expired > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
+                <AlertOctagon size={13} />
+                {fefoCounts.expired} expired batch{fefoCounts.expired === 1 ? '' : 'es'}
+              </span>
+            )}
+            {fefoCounts.critical > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-breathe" aria-hidden="true" />
+                {fefoCounts.critical} expiring in 30 days
+              </span>
+            )}
+            <button 
+              onClick={fetchBatches}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-600 transition-colors hover:border-stone-300 hover:text-stone-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-stone-300 dark:hover:text-white"
+            >
+              <RefreshCw size={12} className={isLoadingBatches ? "animate-spin text-amber-600" : ""} />
+              {isLoadingBatches ? 'Syncing batches' : 'Sync batches'}
+            </button>
+          </>
+        }
+      />
 
-      {/* KPI Stats Cards - 5-Column Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
-        <StatCard title="NEW" value={stats.pendingCount} icon={<Clock size={16} />} trend="REVIEW" color="amber" delay={0} />
-        <StatCard title="SIGNING" value={stats.signingCount} icon={<PenTool size={16} />} trend="ACTION" color="purple" delay={0.08} />
-        <StatCard title="ACTIVE" value={stats.readyForPickupCount} icon={<Truck size={16} />} trend="PICKING" color="blue" delay={0.16} />
-        <StatCard title="RATE" value={`${stats.completionRate}%`} icon={<CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />} trend="CLOSED" color="green" delay={0.24} />
-        <StatCard 
-          title="FEFO ALERTS" 
-          value={fefoCounts.critical + fefoCounts.expired} 
-          icon={<ShieldAlert size={16} className={fefoCounts.critical + fefoCounts.expired > 0 ? "text-rose-600 dark:text-rose-400 animate-pulse" : "text-stone-500"} />} 
-          trend={fefoCounts.expired > 0 ? "EXPIRED" : (fefoCounts.critical > 0 ? "DISPATCH" : "SAFE")} 
-          color={fefoCounts.expired > 0 ? "rose" : (fefoCounts.critical > 0 ? "amber" : "green")} 
-          delay={0.32} 
+      {/* KPI row — one surface, hairline dividers, semantic accent only on the number */}
+      <div className="grid grid-cols-2 divide-y divide-stone-200/70 overflow-hidden rounded-xl border border-stone-200/80 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-stone-900/85 sm:grid-cols-3 lg:grid-cols-5 lg:divide-y-0 lg:divide-x">
+        <StatCard label="New requests" value={stats.pendingCount} icon={<Clock size={15} />} hint="Awaiting review" tone="neutral" index={0} />
+        <StatCard label="For signing" value={stats.signingCount} icon={<PenTool size={15} />} hint="Needs your signature" tone="warning" index={1} />
+        <StatCard label="For pickup" value={stats.readyForPickupCount} icon={<Truck size={15} />} hint="Ready to release" tone="info" index={2} />
+        <StatCard label="Completion" value={`${stats.completionRate}%`} icon={<CheckCircle2 size={15} />} hint="Closed this cycle" tone="success" index={3} />
+        <StatCard
+          label="Shelf-life alerts"
+          value={fefoCounts.critical + fefoCounts.expired}
+          icon={<ShieldAlert size={15} />}
+          hint={fefoCounts.expired > 0 ? `${fefoCounts.expired} expired` : fefoCounts.critical > 0 ? 'Within 30 days' : 'All healthy'}
+          tone={fefoCounts.expired > 0 ? 'danger' : fefoCounts.critical > 0 ? 'warning' : 'success'}
+          index={4}
         />
       </div>
 
-      {/* FEFO Priority Alert Hero Banner (Displays when Critical or Expired items exist) */}
+      {/* FEFO alert banner — a notice, not a hero */}
       <AnimatePresence>
         {(fefoCounts.expired > 0 || fefoCounts.critical > 0) && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, height: 0 }}
-            className={`p-4 md:p-5 rounded-2xl border backdrop-blur-md shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${
-              fefoCounts.expired > 0 
-                ? 'bg-rose-500/10 border-rose-500/30 text-rose-950 dark:text-rose-200' 
-                : 'bg-amber-500/10 border-amber-500/30 text-amber-950 dark:text-amber-200'
+            className={`flex flex-col justify-between gap-3 rounded-xl border p-4 sm:flex-row sm:items-center ${
+              fefoCounts.expired > 0
+                ? 'border-rose-200 bg-rose-50/80 dark:border-rose-500/25 dark:bg-rose-500/[0.08]'
+                : 'border-amber-200 bg-amber-50/80 dark:border-amber-500/25 dark:bg-amber-500/[0.08]'
             }`}
+            role="status"
           >
-            <div className="flex items-start gap-3.5">
-              <div className={`p-2.5 rounded-xl shrink-0 mt-0.5 ${
-                fefoCounts.expired > 0 
-                  ? 'bg-rose-500 text-white shadow-sm shadow-rose-500/30' 
-                  : 'bg-amber-500 text-white shadow-sm shadow-amber-500/30'
+            <div className="flex items-start gap-3">
+              <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                fefoCounts.expired > 0 ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
               }`}>
-                {fefoCounts.expired > 0 ? <AlertOctagon size={20} /> : <AlertTriangle size={20} />}
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h4 className="font-black text-sm uppercase tracking-wide">
-                    {fefoCounts.expired > 0 
-                      ? 'FEFO Urgent Alert: Expired Inventory Detected' 
-                      : 'FEFO Early Warning: Priority Stock Dispatch Required'}
-                  </h4>
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
-                  </span>
-                </div>
-                <p className="text-xs mt-1 text-stone-600 dark:text-stone-300 font-medium">
+                {fefoCounts.expired > 0 ? <AlertOctagon size={16} /> : <AlertTriangle size={16} />}
+              </span>
+              <div className="min-w-0">
+                <p className={`text-[13px] font-semibold ${fefoCounts.expired > 0 ? 'text-rose-900 dark:text-rose-100' : 'text-amber-900 dark:text-amber-100'}`}>
+                  {fefoCounts.expired > 0 ? 'Expired stock must be logged today' : 'Priority dispatch required'}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-stone-600 dark:text-stone-400">
                   {fefoCounts.expired > 0 ? (
                     <>
-                      <strong className="text-rose-600 dark:text-rose-400">{fefoCounts.expired} batch(es) have expired</strong> and require immediate spoilage logging.
-                      {fefoCounts.critical > 0 && ` An additional ${fefoCounts.critical} batches reach expiry within 30 days.`}
+                      <strong className="text-rose-700 dark:text-rose-300">{fefoCounts.expired} batch(es) past expiry</strong>
+                      {fefoCounts.critical > 0 && `, plus ${fefoCounts.critical} reaching expiry within 30 days.`}
                     </>
                   ) : (
                     <>
-                      <strong className="text-amber-700 dark:text-amber-400">{fefoCounts.critical} batch(es) will expire within 30 days.</strong> Prioritize issue from Main Warehouse to prevent loss.
+                      <strong className="text-amber-800 dark:text-amber-300">{fefoCounts.critical} batch(es) expire within 30 days.</strong>{' '}
+                      Issue these from the warehouse first — FEFO.
                     </>
                   )}
+                  <span className="mx-1.5 text-stone-300 dark:text-stone-600" aria-hidden="true">·</span>
+                  {fefoCounts.warning} at 31–90 days
                 </p>
-                <div className="flex items-center gap-2 text-[11px] text-stone-500 dark:text-stone-400 mt-2">
-                  <span>{fefoCounts.critical} Critical (≤ 30d)</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{fefoCounts.warning} Attention (31–90d)</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{fefoCounts.normal} Safe (&gt; 90d)</span>
-                </div>
               </div>
             </div>
-
-            <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-              {onNavigate && (
-                <button
-                  onClick={() => onNavigate('inventory')}
-                  className="px-4 py-2 text-xs font-black uppercase tracking-wider bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 rounded-xl hover:bg-stone-800 dark:hover:bg-white shadow-sm flex items-center gap-1.5 transition-all"
-                >
-                  Manage In Inventory
-                  <ArrowRight size={13} />
-                </button>
-              )}
-            </div>
+            {onNavigate && (
+              <button
+                onClick={() => onNavigate('inventory')}
+                className="inline-flex shrink-0 items-center gap-1.5 self-end rounded-lg border border-stone-300/80 bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-800 transition-colors hover:border-stone-400 dark:border-white/15 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:bg-white/10 sm:self-auto"
+              >
+                Review in inventory
+                <ArrowRight size={12} />
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -506,47 +485,47 @@ const Dashboard: React.FC<DashboardProps> = ({
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.35 }}
-        className="bg-white/80 dark:bg-stone-900/80 backdrop-blur-md rounded-3xl border border-stone-200/60 dark:border-stone-800/60 p-5 md:p-7 shadow-sm relative overflow-hidden"
+        className="rounded-xl border border-stone-200/80 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:border-white/[0.07] dark:bg-stone-900/85"
       >
         {/* Radar Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-stone-200/50 dark:border-stone-800/50">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-stone-100 p-5 pb-4 dark:border-white/[0.06] md:p-6 md:pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-amber-500/10 text-amber-700 dark:text-amber-400 rounded-lg">
-                <ShieldAlert size={18} />
-              </div>
-              <h3 className="text-base font-black text-stone-900 dark:text-stone-100 uppercase tracking-tight">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
+                <ShieldAlert size={15} />
+              </span>
+              <h3 className="text-[13px] font-semibold tracking-tight text-stone-900 dark:text-stone-100">
                 FEFO Early Warning Radar
               </h3>
             </div>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+            <p className="mt-0.5 text-[11px] leading-relaxed text-stone-400 dark:text-stone-500">
               First-Expired, First-Out sequence monitor. Batches are sorted strictly by earliest expiration date for priority fulfillment.
             </p>
           </div>
 
           {/* Quick Urgency Metric Badges */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="px-3 py-2 rounded-xl bg-stone-100/70 dark:bg-stone-800/40 border border-stone-200/50 dark:border-stone-700/50">
-              <div className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Expired</div>
-              <div className={`text-lg font-black ${fefoCounts.expired > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-stone-700 dark:text-stone-300'}`}>
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            <div className="rounded-lg border border-stone-200/70 bg-stone-50 px-2.5 py-1.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
+              <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-stone-400">Expired</div>
+              <div className={`font-mono text-lg font-medium ${fefoCounts.expired > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-stone-700 dark:text-stone-300'}`}>
                 {fefoCounts.expired}
               </div>
             </div>
-            <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-              <div className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">≤ 30 Days</div>
-              <div className="text-lg font-black text-amber-700 dark:text-amber-400">
+            <div className="rounded-lg border border-amber-200/70 bg-amber-50 px-2.5 py-1.5 dark:border-amber-500/20 dark:bg-amber-500/[0.08]">
+              <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-amber-700/80 dark:text-amber-400/80">≤ 30 Days</div>
+              <div className="font-mono text-lg font-medium text-amber-700 dark:text-amber-400">
                 {fefoCounts.critical}
               </div>
             </div>
-            <div className="px-3 py-2 rounded-xl bg-stone-100/70 dark:bg-stone-800/40 border border-stone-200/50 dark:border-stone-700/50">
-              <div className="text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider">31–90 Days</div>
-              <div className="text-lg font-black text-stone-700 dark:text-stone-300">
+            <div className="rounded-lg border border-stone-200/70 bg-stone-50 px-2.5 py-1.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
+              <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-stone-400">31–90 Days</div>
+              <div className="font-mono text-lg font-medium text-stone-800 dark:text-stone-100">
                 {fefoCounts.warning}
               </div>
             </div>
-            <div className="px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20">
-              <div className="text-[10px] font-bold text-blue-700 dark:text-blue-400 uppercase tracking-wider">Total (≤ 90d)</div>
-              <div className="text-lg font-black text-blue-700 dark:text-blue-400">
+            <div className="rounded-lg border border-sky-200/70 bg-sky-50 px-2.5 py-1.5 dark:border-sky-500/20 dark:bg-sky-500/[0.08]">
+              <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-sky-700/80 dark:text-sky-400/80">Total (≤ 90d)</div>
+              <div className="font-mono text-lg font-medium text-sky-700 dark:text-sky-400">
                 {fefoCounts.total}
               </div>
             </div>
@@ -554,58 +533,58 @@ const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-4 pb-4">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 px-5 pb-3 pt-3 md:px-6">
           {/* Segmented Urgency Tabs */}
-          <div className="flex items-center gap-1 p-1 bg-stone-100 dark:bg-stone-800/60 rounded-xl overflow-x-auto text-xs">
+          <div className="flex items-center gap-0.5 overflow-x-auto rounded-lg bg-stone-100 p-0.5 text-[11px] dark:bg-white/[0.05] no-scrollbar">
             <button
               onClick={() => setFefoTab('critical')}
-              className={`px-3 py-1.5 font-bold rounded-lg transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                 fefoTab === 'critical'
-                  ? 'bg-amber-500 text-white shadow-xs'
+                  ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               <span>Critical (≤30d)</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/20 font-black">
+              <span className="rounded px-1.5 font-mono text-[10px] font-medium opacity-70">
                 {fefoCounts.critical}
               </span>
             </button>
             <button
               onClick={() => setFefoTab('warning')}
-              className={`px-3 py-1.5 font-bold rounded-lg transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                 fefoTab === 'warning'
-                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-xs'
+                  ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               <span>Attention (31–90d)</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200 dark:bg-stone-700 font-black">
+              <span className="rounded px-1.5 font-mono text-[10px] font-medium opacity-60">
                 {fefoCounts.warning}
               </span>
             </button>
             <button
               onClick={() => setFefoTab('expired')}
-              className={`px-3 py-1.5 font-bold rounded-lg transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                 fefoTab === 'expired'
-                  ? 'bg-rose-600 text-white shadow-xs'
+                  ? 'bg-white text-rose-700 shadow-sm dark:bg-rose-500/25 dark:text-rose-200'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               <span>Expired</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/20 font-black">
+              <span className="rounded px-1.5 font-mono text-[10px] font-medium opacity-70">
                 {fefoCounts.expired}
               </span>
             </button>
             <button
               onClick={() => setFefoTab('all')}
-              className={`px-3 py-1.5 font-bold rounded-lg transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                 fefoTab === 'all'
-                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-xs'
+                  ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               <span>All Near Expiry (≤90d)</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200 dark:bg-stone-700 font-black">
+              <span className="rounded px-1.5 font-mono text-[10px] font-medium opacity-60">
                 {fefoCounts.total}
               </span>
             </button>
@@ -617,7 +596,7 @@ const Dashboard: React.FC<DashboardProps> = ({
               <select
                 value={fefoDeptFilter}
                 onChange={e => setFefoDeptFilter(e.target.value)}
-                className="py-1.5 px-3 text-xs bg-stone-100 dark:bg-stone-800/60 border border-stone-200/50 dark:border-stone-700/50 rounded-xl text-stone-900 dark:text-stone-100 font-bold focus:outline-none focus:ring-1 focus:ring-amber-500/50 cursor-pointer"
+                className="cursor-pointer rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-stone-700 outline-none transition-colors focus:border-amber-400 dark:border-white/[0.08] dark:bg-stone-900 dark:text-stone-300"
                 title="Filter FEFO Early Warning Radar by department"
               >
                 <option value="all">All Departments ({fefoItems.length})</option>
@@ -638,24 +617,24 @@ const Dashboard: React.FC<DashboardProps> = ({
                 placeholder="Search batch or item..."
                 value={fefoSearch}
                 onChange={e => setFefoSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-stone-100 dark:bg-stone-800/60 border border-stone-200/50 dark:border-stone-700/50 rounded-xl text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-1 focus:ring-amber-500/50"
+                className="w-full rounded-lg border border-stone-200 bg-white py-1.5 pl-8 pr-3 text-[11px] text-stone-900 placeholder:text-stone-400 outline-none transition-colors focus:border-amber-400 dark:border-white/[0.08] dark:bg-stone-900 dark:text-stone-100"
               />
             </div>
           </div>
         </div>
 
         {/* FEFO Batch Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="overflow-x-auto p-0">
+          <table className="table-zebra w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-stone-200/60 dark:border-stone-800/60 text-[10px] font-black uppercase tracking-wider text-stone-400">
-                <th className="py-2.5 px-3">FEFO Rank</th>
-                <th className="py-2.5 px-3">Item Description</th>
-                <th className="py-2.5 px-3">Batch / Lot & Zone</th>
-                <th className="py-2.5 px-3 text-right">Available Qty</th>
-                <th className="py-2.5 px-3">Expiry Date</th>
-                <th className="py-2.5 px-3">Shelf Life Status</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+              <tr className="border-y border-stone-100 bg-stone-50/60 text-[10px] font-semibold uppercase tracking-[0.08em] text-stone-400 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                <th className="py-2 px-3 font-semibold">FEFO Rank</th>
+                <th className="py-2 px-3 font-semibold">Item Description</th>
+                <th className="py-2 px-3 font-semibold">Batch / Lot & Zone</th>
+                <th className="py-2 px-3 text-right font-semibold">Available Qty</th>
+                <th className="py-2 px-3 font-semibold">Expiry Date</th>
+                <th className="py-2 px-3 font-semibold">Shelf Life Status</th>
+                <th className="py-2 px-3 text-right font-semibold">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100 dark:divide-stone-800/40 text-xs font-medium">
@@ -668,22 +647,22 @@ const Dashboard: React.FC<DashboardProps> = ({
                   return (
                     <tr 
                       key={`${item.id}-${idx}`}
-                      className="hover:bg-amber-500/5 dark:hover:bg-amber-500/5 transition-colors group"
+                      className="group transition-colors hover:bg-amber-50/60 dark:hover:bg-amber-500/[0.04]"
                     >
                       {/* Priority Rank */}
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-1.5">
-                          <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+                          <span className={`flex h-5 w-5 items-center justify-center rounded-full font-mono text-[10px] font-semibold ${
                             idx === 0 && (isCritical || isExpired)
-                              ? 'bg-rose-600 text-white shadow-xs'
+                              ? 'bg-white text-rose-700 shadow-sm dark:bg-rose-500/25 dark:text-rose-200'
                               : (idx < 3 && isCritical
-                                ? 'bg-amber-500 text-white shadow-xs'
-                                : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400')
+                                ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
+                                : 'bg-stone-100 text-stone-500 dark:bg-white/[0.07] dark:text-stone-400')
                           }`}>
                             {idx + 1}
                           </span>
                           {idx === 0 && (isCritical || isExpired) && (
-                            <span className="text-[9px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                            <span className="text-[10px] font-semibold uppercase tracking-wide text-rose-600 dark:text-rose-400">
                               Priority 1
                             </span>
                           )}
@@ -692,7 +671,7 @@ const Dashboard: React.FC<DashboardProps> = ({
 
                       {/* Item Description */}
                       <td className="py-3 px-3 max-w-[240px]">
-                        <div className="font-bold text-stone-900 dark:text-stone-100 uppercase truncate">
+                        <div className="truncate text-[12px] font-medium text-stone-900 dark:text-stone-100">
                           {item.itemName}
                         </div>
                         <div className="flex items-center gap-1.5 text-[10px] text-stone-400 mt-0.5">
@@ -710,7 +689,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                         <div className="flex items-center gap-1 text-[10px] text-stone-400 mt-0.5">
                           <span>{item.location}</span>
                           <span aria-hidden="true">·</span>
-                          <span className={item.source === 'Warehouse' ? 'text-blue-500' : 'text-purple-500'}>
+                          <span className={item.source === 'Warehouse' ? 'text-sky-600 dark:text-sky-400' : 'text-stone-500 dark:text-stone-400'}>
                             {item.source}
                           </span>
                         </div>
@@ -718,7 +697,7 @@ const Dashboard: React.FC<DashboardProps> = ({
 
                       {/* Quantity */}
                       <td className="py-3 px-3 text-right">
-                        <span className="text-sm font-black text-stone-900 dark:text-stone-100">
+                        <span className="font-mono text-[13px] font-semibold text-stone-900 dark:text-stone-100">
                           {item.quantity}
                         </span>{' '}
                         <span className="text-[10px] font-bold text-stone-400 uppercase">
@@ -743,7 +722,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                           </div>
                         ) : isCritical ? (
                           <div className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 font-bold text-[11px]">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping shrink-0"></span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" aria-hidden="true"></span>
                             <span>Expires in {item.daysUntilExpiry} days</span>
                           </div>
                         ) : isWarning ? (
@@ -763,7 +742,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                         {onNavigate && (
                           <button
                             onClick={() => onNavigate('inventory')}
-                            className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-stone-200/60 dark:border-stone-700/60 hover:bg-stone-900 hover:text-white dark:hover:bg-stone-100 dark:hover:text-stone-900 transition-colors inline-flex items-center gap-1 opacity-80 group-hover:opacity-100"
+                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-stone-500 opacity-80 transition-colors hover:bg-stone-100 hover:text-stone-900 group-hover:opacity-100 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white"
                             title="Inspect in Inventory"
                           >
                             <span>Inspect</span>
@@ -776,13 +755,13 @@ const Dashboard: React.FC<DashboardProps> = ({
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-stone-400">
+                  <td colSpan={7} className="px-4 py-12 text-center text-stone-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <PackageCheck size={28} className="text-emerald-500 opacity-80" />
-                      <div className="text-xs font-bold text-stone-600 dark:text-stone-300">
+                      <div className="text-[12px] font-medium text-stone-600 dark:text-stone-300">
                         No Batches Found in Selected Filter
                       </div>
-                      <div className="text-[11px] text-stone-400">
+                      <div className="text-[11px] text-stone-400 dark:text-stone-500">
                         {fefoTab === 'critical'
                           ? 'Zero batches expiring within 30 days. Stock shelf life is healthy.'
                           : 'Try adjusting your search query or location filter.'}
@@ -796,8 +775,8 @@ const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {filteredFefoItems.length > 15 && (
-          <div className="pt-3 border-t border-stone-100 dark:border-stone-800/40 text-center">
-            <span className="text-xs text-stone-400">
+          <div className="border-t border-stone-100 px-5 py-2.5 text-center dark:border-white/[0.06] md:px-6">
+            <span className="text-[11px] text-stone-400 dark:text-stone-500">
               Showing top 15 of {filteredFefoItems.length} batches requiring FEFO dispatch attention.
             </span>
           </div>
@@ -809,20 +788,20 @@ const Dashboard: React.FC<DashboardProps> = ({
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.40 }}
-        className="bg-white/80 dark:bg-stone-900/80 backdrop-blur-md rounded-3xl border border-stone-200/60 dark:border-stone-800/60 p-5 md:p-7 shadow-sm relative overflow-hidden"
+        className="rounded-xl border border-stone-200/80 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:border-white/[0.07] dark:bg-stone-900/85"
       >
         {/* PAR Monitor Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-stone-200/50 dark:border-stone-800/50">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-stone-100 p-5 pb-4 dark:border-white/[0.06] md:p-6 md:pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-lg">
-                <PackageMinus size={18} />
-              </div>
-              <h3 className="text-base font-black text-stone-900 dark:text-stone-100 uppercase tracking-tight">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
+                <PackageMinus size={15} />
+              </span>
+              <h3 className="text-[13px] font-semibold tracking-tight text-stone-900 dark:text-stone-100">
                 Department PAR Stock Warning Radar
               </h3>
             </div>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+            <p className="mt-0.5 text-[11px] leading-relaxed text-stone-400 dark:text-stone-500">
               {isPurchasingOrAdmin
                 ? 'Monitors items across all departments that have dropped below designated Minimum / PAR Stock thresholds.'
                 : `Monitors items in ${defaultDept} inventory that have dropped below designated Minimum / PAR Stock thresholds.`}
@@ -830,28 +809,28 @@ const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           {/* PAR Metric Badges */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20">
-              <div className="text-[10px] font-bold text-rose-700 dark:text-rose-400 uppercase tracking-wider">Out of Stock</div>
-              <div className="text-lg font-black text-rose-700 dark:text-rose-400">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            <div className="rounded-lg border border-rose-200/70 bg-rose-50 px-2.5 py-1.5 dark:border-rose-500/20 dark:bg-rose-500/[0.08]">
+              <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-rose-700/80 dark:text-rose-400/80">Out of Stock</div>
+              <div className="font-mono text-lg font-medium text-rose-700 dark:text-rose-400">
                 {parCounts.outOfStock}
               </div>
             </div>
-            <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-              <div className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">Critical (≤50%)</div>
-              <div className="text-lg font-black text-amber-700 dark:text-amber-400">
+            <div className="rounded-lg border border-amber-200/70 bg-amber-50 px-2.5 py-1.5 dark:border-amber-500/20 dark:bg-amber-500/[0.08]">
+              <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-amber-700/80 dark:text-amber-400/80">Critical (≤50%)</div>
+              <div className="font-mono text-lg font-medium text-amber-700 dark:text-amber-400">
                 {parCounts.critical}
               </div>
             </div>
-            <div className="px-3 py-2 rounded-xl bg-stone-100/70 dark:bg-stone-800/40 border border-stone-200/50 dark:border-stone-700/50">
-              <div className="text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Low Stock</div>
-              <div className="text-lg font-black text-stone-700 dark:text-stone-300">
+            <div className="rounded-lg border border-stone-200/70 bg-stone-50 px-2.5 py-1.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
+              <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-stone-400">Low Stock</div>
+              <div className="font-mono text-lg font-medium text-stone-800 dark:text-stone-100">
                 {parCounts.low}
               </div>
             </div>
-            <div className="px-3 py-2 rounded-xl bg-purple-500/10 border border-purple-500/20">
-              <div className="text-[10px] font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider">Total Under PAR</div>
-              <div className="text-lg font-black text-purple-700 dark:text-purple-400">
+            <div className="rounded-lg border border-stone-200/70 bg-stone-50 px-2.5 py-1.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
+              <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-stone-400">Total Under PAR</div>
+              <div className="font-mono text-lg font-medium text-stone-700 dark:text-stone-200">
                 {parCounts.total}
               </div>
             </div>
@@ -859,58 +838,58 @@ const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-4 pb-4">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 px-5 pb-3 pt-3 md:px-6">
           {/* Segmented Urgency Tabs */}
-          <div className="flex items-center gap-1 p-1 bg-stone-100 dark:bg-stone-800/60 rounded-xl overflow-x-auto text-xs">
+          <div className="flex items-center gap-0.5 overflow-x-auto rounded-lg bg-stone-100 p-0.5 text-[11px] dark:bg-white/[0.05] no-scrollbar">
             <button
               onClick={() => setParTab('all')}
-              className={`px-3 py-1.5 font-bold rounded-lg transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                 parTab === 'all'
-                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-xs'
+                  ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               <span>All Under PAR</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200 dark:bg-stone-700 font-black">
+              <span className="rounded px-1.5 font-mono text-[10px] font-medium opacity-60">
                 {parCounts.total}
               </span>
             </button>
             <button
               onClick={() => setParTab('out_of_stock')}
-              className={`px-3 py-1.5 font-bold rounded-lg transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                 parTab === 'out_of_stock'
-                  ? 'bg-rose-600 text-white shadow-xs'
+                  ? 'bg-white text-rose-700 shadow-sm dark:bg-rose-500/25 dark:text-rose-200'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               <span>Out of Stock (0)</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/20 font-black">
+              <span className="rounded px-1.5 font-mono text-[10px] font-medium opacity-70">
                 {parCounts.outOfStock}
               </span>
             </button>
             <button
               onClick={() => setParTab('critical')}
-              className={`px-3 py-1.5 font-bold rounded-lg transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                 parTab === 'critical'
-                  ? 'bg-amber-500 text-white shadow-xs'
+                  ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               <span>Critical (≤50%)</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/20 font-black">
+              <span className="rounded px-1.5 font-mono text-[10px] font-medium opacity-70">
                 {parCounts.critical}
               </span>
             </button>
             <button
               onClick={() => setParTab('low')}
-              className={`px-3 py-1.5 font-bold rounded-lg transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                 parTab === 'low'
-                  ? 'bg-stone-800 text-white dark:bg-stone-200 dark:text-stone-900 shadow-xs'
+                  ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               <span>Below PAR</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200 dark:bg-stone-700 font-black">
+              <span className="rounded px-1.5 font-mono text-[10px] font-medium opacity-60">
                 {parCounts.low}
               </span>
             </button>
@@ -922,7 +901,7 @@ const Dashboard: React.FC<DashboardProps> = ({
               <select
                 value={parDeptFilter}
                 onChange={e => setParDeptFilter(e.target.value)}
-                className="text-xs bg-stone-100 dark:bg-stone-800/60 border border-stone-200/50 dark:border-stone-700/50 rounded-xl px-3 py-1.5 font-bold text-stone-700 dark:text-stone-300 focus:outline-none"
+                className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-stone-700 outline-none transition-colors focus:border-amber-400 dark:border-white/[0.08] dark:bg-stone-900 dark:text-stone-300"
               >
                 <option value="all">All Departments</option>
                 {availableParDepartments.map(dept => (
@@ -944,16 +923,16 @@ const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {/* PAR Warning Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="overflow-x-auto p-0">
+          <table className="table-zebra w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-stone-200/60 dark:border-stone-800/60 text-[10px] font-black uppercase tracking-wider text-stone-400">
-                <th className="py-2.5 px-3">Severity</th>
-                <th className="py-2.5 px-3">Item Description</th>
-                <th className="py-2.5 px-3">Department</th>
-                <th className="py-2.5 px-3 text-center">SOH vs PAR Target</th>
-                <th className="py-2.5 px-3 text-right">Deficit Qty</th>
-                <th className="py-2.5 px-3 text-right">Quick Action</th>
+              <tr className="border-y border-stone-100 bg-stone-50/60 text-[10px] font-semibold uppercase tracking-[0.08em] text-stone-400 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                <th className="py-2 px-3 font-semibold">Severity</th>
+                <th className="py-2 px-3 font-semibold">Item Description</th>
+                <th className="py-2 px-3 font-semibold">Department</th>
+                <th className="py-2 px-3 text-center font-semibold">SOH vs PAR Target</th>
+                <th className="py-2 px-3 text-right font-semibold">Deficit Qty</th>
+                <th className="py-2 px-3 text-right font-semibold">Quick Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100 dark:divide-stone-800/40 text-xs font-medium">
@@ -964,20 +943,20 @@ const Dashboard: React.FC<DashboardProps> = ({
                   return (
                     <tr 
                       key={`${w.item.id}-${idx}`}
-                      className="hover:bg-rose-500/5 dark:hover:bg-rose-500/5 transition-colors group"
+                      className="group transition-colors hover:bg-rose-50/60 dark:hover:bg-rose-500/[0.04]"
                     >
                       {/* Severity */}
                       <td className="py-3 px-3">
                         {w.urgency === 'OUT_OF_STOCK' ? (
-                          <span className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-rose-500 text-white shadow-xs inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
                             <AlertOctagon size={11} /> OUT OF STOCK
                           </span>
                         ) : w.urgency === 'CRITICAL' ? (
-                          <span className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-amber-500 text-white shadow-xs inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
                             <AlertTriangle size={11} /> CRITICAL (≤50%)
                           </span>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600 dark:bg-white/[0.06] dark:text-stone-300">
                             BELOW PAR
                           </span>
                         )}
@@ -985,7 +964,7 @@ const Dashboard: React.FC<DashboardProps> = ({
 
                       {/* Description */}
                       <td className="py-3 px-3 max-w-[220px]">
-                        <div className="font-bold text-stone-900 dark:text-stone-100 uppercase truncate">
+                        <div className="truncate text-[12px] font-medium text-stone-900 dark:text-stone-100">
                           {w.item.name}
                         </div>
                         <div className="text-[10px] text-stone-400 font-mono">
@@ -1000,7 +979,7 @@ const Dashboard: React.FC<DashboardProps> = ({
 
                       {/* SOH vs PAR Stock */}
                       <td className="py-3 px-3 text-center">
-                        <div className="font-black text-stone-900 dark:text-stone-100">
+                        <div className="font-mono font-semibold text-stone-900 dark:text-stone-100">
                           {w.stock} / <span className="text-amber-600 dark:text-amber-400">{w.minStock}</span> <span className="text-[10px] font-normal text-stone-400">{w.item.unit}</span>
                         </div>
                         <div className="w-24 bg-stone-200 dark:bg-stone-800 h-1.5 rounded-full mx-auto mt-1 overflow-hidden">
@@ -1014,7 +993,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                       </td>
 
                       {/* Deficit */}
-                      <td className="py-3 px-3 text-right font-black text-rose-600 dark:text-rose-400 font-mono">
+                      <td className="py-3 px-3 text-right font-mono text-[13px] font-semibold text-rose-600 dark:text-rose-400">
                         -{w.deficit} {w.item.unit}
                       </td>
 
@@ -1024,7 +1003,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                           {onNavigate && (
                             <button
                               onClick={() => onNavigate('new-request')}
-                              className="px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60 rounded-lg text-xs font-bold hover:bg-amber-100 transition-colors"
+                              className="rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300"
                             >
                               + Request
                             </button>
@@ -1032,7 +1011,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                           {onNavigate && (
                             <button
                               onClick={() => onNavigate('inventory')}
-                              className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-stone-200/60 dark:border-stone-700/60 hover:bg-stone-900 hover:text-white transition-colors"
+                              className="rounded-md px-2 py-1 text-[11px] font-medium text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white"
                             >
                               Inspect
                             </button>
@@ -1044,13 +1023,13 @@ const Dashboard: React.FC<DashboardProps> = ({
                 })
               ) : (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-stone-400">
+                  <td colSpan={6} className="px-4 py-12 text-center text-stone-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <CheckCircle2 size={28} className="text-emerald-500 opacity-80" />
-                      <div className="text-xs font-bold text-stone-600 dark:text-stone-300">
+                      <div className="text-[12px] font-medium text-stone-600 dark:text-stone-300">
                         All Department PAR Stock Levels Healthy
                       </div>
-                      <div className="text-[11px] text-stone-400">
+                      <div className="text-[11px] text-stone-400 dark:text-stone-500">
                         No department items are currently below designated Minimum / PAR Stock thresholds.
                       </div>
                     </div>
@@ -1062,8 +1041,8 @@ const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {filteredParWarnings.length > 15 && (
-          <div className="pt-3 border-t border-stone-100 dark:border-stone-800/40 text-center">
-            <span className="text-xs text-stone-400">
+          <div className="border-t border-stone-100 px-5 py-2.5 text-center dark:border-white/[0.06] md:px-6">
+            <span className="text-[11px] text-stone-400 dark:text-stone-500">
               Showing top 15 of {filteredParWarnings.length} items requiring replenishment attention.
             </span>
           </div>
@@ -1076,43 +1055,45 @@ const Dashboard: React.FC<DashboardProps> = ({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45 }}
-          className="lg:col-span-2 bg-white/50 dark:bg-stone-900/70 p-5 md:p-8 rounded-3xl shadow-sm border-t border-b border-stone-200/50 dark:border-stone-800/50 relative overflow-hidden"
+          className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:border-white/[0.07] dark:bg-stone-900/85 md:p-6 lg:col-span-2"
         >
-          <div className="flex justify-between items-center mb-8">
+          <div className="mb-5 flex items-center justify-between">
             <div>
-              <h3 className="text-xs font-black text-stone-900 dark:text-stone-100 uppercase tracking-[0.2em] [text-shadow:0_1px_2px_rgba(255,255,255,0.5)]">
+              <h3 className="text-[13px] font-semibold tracking-tight text-stone-900 dark:text-stone-100">
                 Departmental Distribution
               </h3>
-              <p className="text-[10px] text-stone-700 dark:text-stone-300 font-bold uppercase mt-1 [text-shadow:0_1px_2px_rgba(255,255,255,0.5)]">
-                {currentMonthName} Activity
+              <p className="mt-0.5 text-[11px] text-stone-400 dark:text-stone-500">
+                Requests raised per department · {currentMonthName}
               </p>
             </div>
           </div>
 
-          <div className="h-48 md:h-64 w-full">
+          <div className="h-48 w-full md:h-60">
             {chartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={180}>
                 <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e7e5e4" strokeOpacity={0.5} />
+                  <CartesianGrid vertical={false} stroke="currentColor" className="text-stone-200/70 dark:text-white/10" />
                   <XAxis 
                     dataKey="name" 
                     axisLine={false} 
                     tickLine={false} 
-                    tick={{fill: '#44403c', fontSize: 10, fontWeight: 'bold'}} 
-                    dy={10}
+                    tick={{ fill: 'currentColor', fontSize: 10, fontWeight: 500 }}
+                    className="text-stone-400 dark:text-stone-500"
+                    dy={8}
                   />
                   <YAxis 
                     axisLine={false} 
                     tickLine={false} 
-                    tick={{fill: '#44403c', fontSize: 10, fontWeight: 'bold'}} 
-                    dx={-10}
+                    tick={{ fill: 'currentColor', fontSize: 10, fontWeight: 500 }}
+                    className="text-stone-400 dark:text-stone-500"
+                    dx={-8}
                   />
                   <Tooltip 
                     cursor={{fill: 'rgba(168, 162, 158, 0.1)'}}
-                    contentStyle={{backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: '16px', border: '1px solid #e7e5e4', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontSize: '11px', fontWeight: 'bold'}}
-                    itemStyle={{color: '#4a0404'}}
+                    contentStyle={{ backgroundColor: 'rgb(255 255 255 / 0.97)', borderRadius: '10px', border: '1px solid #e7e5e4', boxShadow: '0 12px 32px -16px rgb(28 25 23 / 0.35)', fontSize: '11px', fontWeight: 600, padding: '8px 10px' }}
+                    itemStyle={{ color: '#4a0404' }}
                   />
-                  <Bar dataKey="value" radius={[6, 6, 0, 0]} barSize={40}>
+                  <Bar dataKey="value" radius={[4, 4, 0, 0]} barSize={36}>
                     {chartData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} className="hover:opacity-80 transition-opacity" />
                     ))}
@@ -1120,7 +1101,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full w-full flex items-center justify-center text-stone-800 dark:text-stone-200 text-sm font-bold [text-shadow:0_1px_2px_rgba(255,255,255,0.5)]">
+              <div className="h-full w-full flex items-center justify-center text-stone-800 dark:text-stone-200 text-sm font-bold">
                 No data available
               </div>
             )}
@@ -1131,13 +1112,13 @@ const Dashboard: React.FC<DashboardProps> = ({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.55 }}
-          className="bg-white/10 dark:bg-stone-900/50 backdrop-blur-md p-5 md:p-8 rounded-3xl shadow-sm border-t border-b border-stone-200/20 dark:border-stone-800/20 relative overflow-hidden flex flex-col"
+          className="flex flex-col rounded-xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:border-white/[0.07] dark:bg-stone-900/85 md:p-6"
         >
           <div className="mb-4">
-            <h3 className="text-xs font-black text-stone-900 dark:text-stone-100 uppercase tracking-[0.2em] [text-shadow:0_1px_2px_rgba(255,255,255,0.5)]">
+            <h3 className="text-[13px] font-semibold tracking-tight text-stone-900 dark:text-stone-100">
               Status Overview
             </h3>
-            <p className="text-[10px] text-stone-700 dark:text-stone-300 font-bold uppercase mt-1 [text-shadow:0_1px_2px_rgba(255,255,255,0.5)]">
+            <p className="text-[10px] text-stone-700 dark:text-stone-300 font-bold uppercase mt-1">
               Current State
             </p>
           </div>
@@ -1146,13 +1127,19 @@ const Dashboard: React.FC<DashboardProps> = ({
             {statusData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={180}>
                 <PieChart>
+                  <text x="50%" y="47%" textAnchor="middle" dominantBaseline="middle" className="fill-stone-900 dark:fill-stone-100" style={{ fontSize: 22, fontWeight: 600 }}>
+                    {deptRequisitions.length}
+                  </text>
+                  <text x="50%" y="58%" textAnchor="middle" dominantBaseline="middle" className="fill-stone-400" style={{ fontSize: 9, letterSpacing: '0.1em' }}>
+                    REQUESTS
+                  </text>
                   <Pie
                     data={statusData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={60}
-                    outerRadius={80}
-                    paddingAngle={5}
+                    innerRadius={58}
+                    outerRadius={78}
+                    paddingAngle={3}
                     dataKey="value"
                   >
                     {statusData.map((entry, index) => (
@@ -1160,13 +1147,13 @@ const Dashboard: React.FC<DashboardProps> = ({
                     ))}
                   </Pie>
                   <Tooltip 
-                    contentStyle={{backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: '12px', border: '1px solid #e7e5e4', fontSize: '11px', fontWeight: 'bold'}}
-                    itemStyle={{color: '#4a0404'}}
+                    contentStyle={{ backgroundColor: 'rgb(255 255 255 / 0.97)', borderRadius: '10px', border: '1px solid #e7e5e4', fontSize: '11px', fontWeight: 600, padding: '8px 10px' }}
+                    itemStyle={{ color: '#4a0404' }}
                   />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center text-stone-800 dark:text-stone-200 text-sm font-bold [text-shadow:0_1px_2px_rgba(255,255,255,0.5)]">
+              <div className="absolute inset-0 flex items-center justify-center text-stone-800 dark:text-stone-200 text-sm font-bold">
                 No data available
               </div>
             )}
@@ -1177,41 +1164,39 @@ const Dashboard: React.FC<DashboardProps> = ({
   );
 };
 
-const StatCard: React.FC<{ title: string; value: string | number; icon: React.ReactNode; trend: string; color: string; delay: number }> = ({ title, value, icon, trend, color, delay }) => {
-  const getColors = () => {
-    switch(color) {
-      case 'amber': return { bg: 'bg-amber-100/50 dark:bg-amber-900/20', text: 'text-amber-600 dark:text-amber-400', iconBg: 'bg-amber-100 dark:bg-amber-900/50' };
-      case 'purple': return { bg: 'bg-purple-100/50 dark:bg-purple-900/20', text: 'text-purple-600 dark:text-purple-400', iconBg: 'bg-purple-100 dark:bg-purple-900/50' };
-      case 'blue': return { bg: 'bg-blue-100/50 dark:bg-blue-900/20', text: 'text-blue-600 dark:text-blue-400', iconBg: 'bg-blue-100 dark:bg-blue-900/50' };
-      case 'green': return { bg: 'bg-emerald-100/50 dark:bg-emerald-900/20', text: 'text-emerald-600 dark:text-emerald-400', iconBg: 'bg-emerald-100 dark:bg-emerald-900/50' };
-      case 'rose': return { bg: 'bg-rose-100/50 dark:bg-rose-900/20', text: 'text-rose-600 dark:text-rose-400', iconBg: 'bg-rose-100 dark:bg-rose-900/50' };
-      default: return { bg: 'bg-stone-100/50 dark:bg-stone-800/50', text: 'text-stone-600 dark:text-stone-400', iconBg: 'bg-stone-100 dark:bg-stone-800' };
-    }
+const StatCard: React.FC<{
+  label: string;
+  value: string | number;
+  icon: React.ReactNode;
+  hint: string;
+  tone: 'neutral' | 'warning' | 'info' | 'success' | 'danger';
+  index: number;
+}> = ({ label, value, icon, hint, tone, index }) => {
+  const tones: Record<string, { value: string; icon: string; dot: string }> = {
+    neutral: { value: 'text-stone-900 dark:text-stone-50', icon: 'text-stone-500 dark:text-stone-400', dot: 'bg-stone-400' },
+    warning: { value: 'text-amber-700 dark:text-amber-400', icon: 'text-amber-600 dark:text-amber-400', dot: 'bg-amber-500' },
+    info: { value: 'text-sky-700 dark:text-sky-400', icon: 'text-sky-600 dark:text-sky-400', dot: 'bg-sky-500' },
+    success: { value: 'text-emerald-700 dark:text-emerald-400', icon: 'text-emerald-600 dark:text-emerald-400', dot: 'bg-emerald-500' },
+    danger: { value: 'text-rose-700 dark:text-rose-400', icon: 'text-rose-600 dark:text-rose-400', dot: 'bg-rose-500' },
   };
-
-  const colors = getColors();
+  const t = tones[tone];
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay }}
-      whileHover={{ y: -4 }}
-      className={`${colors.bg} p-4 md:p-6 rounded-[32px] shadow-sm border border-white/20 dark:border-white/5 transition-all group relative overflow-hidden`}
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(index * 0.04, 0.2), duration: 0.3, ease: 'easeOut' }}
+      className="group relative p-4 transition-colors hover:bg-stone-50/70 dark:hover:bg-white/[0.03] md:p-5"
     >
-      <div className="flex justify-between items-center mb-6">
-        <div className={`p-2.5 rounded-xl ${colors.iconBg} transition-colors shadow-sm`}>
-          {icon}
-        </div>
-        <span className={`text-[9px] md:text-[10px] font-black uppercase tracking-widest ${colors.text}`}>
-          {trend}
-        </span>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-stone-500 dark:text-stone-400">{label}</p>
+        <span className={`${t.icon} opacity-70 transition-opacity group-hover:opacity-100`}>{icon}</span>
       </div>
-      
-      <div className="bg-white/80 dark:bg-stone-900/80 backdrop-blur-sm p-4 rounded-2xl border border-white/40 dark:border-white/5">
-        <div className="text-4xl md:text-5xl font-black text-stone-900 dark:text-stone-100 leading-tight mb-1">{value}</div>
-        <div className="text-[10px] md:text-[11px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-[0.2em]">{title}</div>
-      </div>
+      <p className={`mt-2 font-serif text-[30px] leading-none tracking-tight ${t.value}`}>{value}</p>
+      <p className="mt-2 flex items-center gap-1.5 text-[11px] text-stone-400 dark:text-stone-500">
+        <span className={`h-1 w-1 rounded-full ${t.dot}`} aria-hidden="true" />
+        {hint}
+      </p>
     </motion.div>
   );
 };

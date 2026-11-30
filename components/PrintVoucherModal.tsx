@@ -261,7 +261,7 @@ export const PrintVoucherModal: React.FC<PrintVoucherModalProps> = ({
                 <h2 className="font-bold text-sm sm:text-base text-white tracking-wide">
                   {docData.id.includes('-WH-') ? 'Warehouse Withdrawal Print Preview' : 'Official Voucher Print Preview'}
                 </h2>
-                <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                <span className="px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-[0.08em] bg-amber-400/20 text-amber-300 border border-amber-400/30">
                   {docData.id}
                 </span>
                 {docData.id.includes('-WH-') ? (
@@ -292,8 +292,8 @@ export const PrintVoucherModal: React.FC<PrintVoucherModalProps> = ({
               className="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm disabled:opacity-50"
               title="Download high-resolution official A4 PDF document"
             >
-              <Download size={14} className={isExportingPdf ? 'animate-bounce text-amber-400' : 'text-amber-400'} />
-              <span className="hidden xs:inline">{isExportingPdf ? 'Exporting...' : 'Download PDF'}</span>
+              <Download size={14} className={isExportingPdf ? 'animate-spin text-amber-400' : 'text-amber-400'} />
+              <span className="hidden sm:inline">{isExportingPdf ? 'Exporting...' : 'Download PDF'}</span>
             </button>
 
             {/* Print Voucher button */}
@@ -482,7 +482,7 @@ export const PrintVoucherModal: React.FC<PrintVoucherModalProps> = ({
                     <span className="w-2 h-2 rounded-full bg-sky-400"></span>
                     2nd Half Page Options
                   </span>
-                  <span className="text-[9px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30 px-1.5 py-0.5 rounded">
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30 px-1.5 py-0.5 rounded">
                     Applicable (Half-A4)
                   </span>
                 </div>
@@ -512,12 +512,12 @@ export const PrintVoucherModal: React.FC<PrintVoucherModalProps> = ({
                 )}
 
                 {/* Options Panel for 2nd Half Page */}
-                <div className="p-3 bg-stone-900/70 rounded-xl border border-stone-800 space-y-3">
+                <div className="p-3 bg-stone-900/85 rounded-xl border border-stone-800 space-y-3">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-stone-300 font-semibold truncate max-w-[170px]" title={secondaryDoc ? secondaryDoc.id : 'Draft Copy (2nd Half)'}>
                       {secondaryDoc ? secondaryDoc.id : 'Draft Copy (2nd Half)'}
                     </span>
-                    <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase border ${
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold uppercase border ${
                       isSecondaryWarehouse 
                         ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' 
                         : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'

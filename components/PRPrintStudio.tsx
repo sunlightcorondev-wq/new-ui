@@ -287,7 +287,7 @@ export const PRPrintStudio: React.FC<PRPrintStudioProps> = ({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row h-full min-h-[calc(100vh-5rem)] bg-stone-900 text-stone-100 rounded-3xl border border-stone-800/80 overflow-hidden shadow-2xl">
+    <div className="flex flex-col lg:flex-row h-full min-h-[calc(100vh-5rem)] bg-stone-900 text-stone-100 rounded-2xl border border-stone-800/80 overflow-hidden shadow-2xl">
       
       {/* ============================================================ */}
       {/* LEFT SIDEBAR: Requisition Queue & Selector */}
@@ -381,17 +381,17 @@ export const PRPrintStudio: React.FC<PRPrintStudioProps> = ({
                         {req.id}
                       </span>
                       {isWarehouseReq && (
-                        <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                        <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
                           WH
                         </span>
                       )}
                       {isPrinted && (
-                        <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                        <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                           <Check size={9} /> Printed
                         </span>
                       )}
                       {isReqHalf && (
-                        <span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-stone-800 text-stone-400">
+                        <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-stone-800 text-stone-400">
                           Half-A4
                         </span>
                       )}
@@ -409,7 +409,7 @@ export const PRPrintStudio: React.FC<PRPrintStudioProps> = ({
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+                    <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                       (req.status === 'Completed' || (req.status as string) === 'Approved') ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
                       req.status === 'For signing' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' :
                       req.status === 'In Progress' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' :
@@ -432,7 +432,7 @@ export const PRPrintStudio: React.FC<PRPrintStudioProps> = ({
       <div className="flex-1 flex flex-col overflow-hidden bg-stone-950">
         
         {/* Top Action Bar */}
-        <div className="px-5 py-3.5 border-b border-stone-800 flex flex-wrap items-center justify-between gap-3 bg-stone-900/50">
+        <div className="px-5 py-3.5 border-b border-stone-800 flex flex-wrap items-center justify-between gap-3 bg-stone-900/85">
           
           <div className="flex items-center gap-3">
             {primaryDoc ? (
@@ -493,7 +493,7 @@ export const PRPrintStudio: React.FC<PRPrintStudioProps> = ({
               className="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm disabled:opacity-50"
               title="Download high-resolution official A4 PDF document"
             >
-              <Download size={14} className={isExportingPdf ? 'animate-bounce text-amber-400' : 'text-amber-400'} />
+              <Download size={14} className={isExportingPdf ? 'animate-spin text-amber-400' : 'text-amber-400'} />
               <span className="hidden sm:inline">{isExportingPdf ? 'Exporting...' : 'Download PDF'}</span>
             </button>
 
@@ -566,7 +566,7 @@ export const PRPrintStudio: React.FC<PRPrintStudioProps> = ({
                 className="w-3.5 h-3.5 rounded text-amber-500 bg-stone-900 border-stone-700 cursor-pointer accent-amber-500 disabled:opacity-75"
               />
               <span className="text-stone-300 text-[11px]">
-                Actual Del. Col {isWarehouseDoc && <span className="text-amber-400 font-bold text-[9px]">(Auto WH)</span>}
+                Actual Del. Col {isWarehouseDoc && <span className="text-amber-400 font-bold text-[10px]">(Auto WH)</span>}
               </span>
             </label>
 
@@ -662,7 +662,7 @@ export const PRPrintStudio: React.FC<PRPrintStudioProps> = ({
                   className="w-3.5 h-3.5 rounded text-sky-500 bg-stone-900 border-stone-700 cursor-pointer accent-sky-500 disabled:opacity-75"
                 />
                 <span className="text-stone-300 text-[11px]">
-                  Actual Del. Col {isSecondaryWarehouse && <span className="text-sky-400 font-bold text-[9px]">(Auto WH)</span>}
+                  Actual Del. Col {isSecondaryWarehouse && <span className="text-sky-400 font-bold text-[10px]">(Auto WH)</span>}
                 </span>
               </label>
 

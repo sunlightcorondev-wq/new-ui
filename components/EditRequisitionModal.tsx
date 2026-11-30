@@ -393,9 +393,9 @@ export default function EditRequisitionModal({
   return (
     <div 
       id="edit-requisition-modal"
-      className="fixed inset-0 z-[120] flex items-center justify-center p-3 md:p-6 bg-black/60 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-[120] flex items-center justify-center p-3 md:p-6 bg-stone-950/55 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
     >
-      <div className="bg-white dark:bg-stone-900 w-full max-w-4xl rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 flex flex-col max-h-[92vh] overflow-hidden my-auto animate-in zoom-in-95 duration-200">
+      <div className="bg-white dark:bg-stone-900 w-full max-w-4xl rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-800 flex flex-col max-h-[92vh] overflow-hidden my-auto animate-in zoom-in-95 duration-200">
         
         {/* Header */}
         <div className="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between bg-stone-50/70 dark:bg-stone-950/40">
@@ -405,10 +405,10 @@ export default function EditRequisitionModal({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-base font-black text-stone-900 dark:text-stone-100 uppercase tracking-tight">
+                <h3 className="text-base font-extrabold text-stone-900 dark:text-stone-100 uppercase tracking-tight">
                   Edit Any Detail • Requisition {requisition.id}
                 </h3>
-                <span className="text-[9px] font-black px-2 py-0.5 rounded-full uppercase bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
+                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
                   Full Access
                 </span>
               </div>
@@ -433,14 +433,14 @@ export default function EditRequisitionModal({
 
           {/* Section 1: Core Identification & Routing */}
           <div className="bg-stone-50/80 dark:bg-stone-950/40 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 space-y-4">
-            <h4 className="text-[10px] font-black uppercase tracking-widest text-maroon-bg dark:text-gold-text flex items-center gap-1.5">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-maroon-bg dark:text-gold-text flex items-center gap-1.5">
               <MapPin size={12} /> Requisition Routing & Core Info
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {/* Department */}
               <div>
-                <label className="block text-[9px] font-black text-stone-500 uppercase tracking-wider mb-1">
+                <label className="block text-[10px] font-extrabold text-stone-500 uppercase tracking-wider mb-1">
                   Department
                 </label>
                 <select
@@ -457,7 +457,7 @@ export default function EditRequisitionModal({
 
               {/* Requester */}
               <div>
-                <label className="block text-[9px] font-black text-stone-500 uppercase tracking-wider mb-1">
+                <label className="block text-[10px] font-extrabold text-stone-500 uppercase tracking-wider mb-1">
                   Requester Name
                 </label>
                 <input
@@ -472,7 +472,7 @@ export default function EditRequisitionModal({
 
               {/* PR For */}
               <div>
-                <label className="block text-[9px] font-black text-stone-500 uppercase tracking-wider mb-1">
+                <label className="block text-[10px] font-extrabold text-stone-500 uppercase tracking-wider mb-1">
                   PR Location / Target
                 </label>
                 <select
@@ -489,7 +489,7 @@ export default function EditRequisitionModal({
               {/* Date & Time */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[9px] font-black text-stone-500 uppercase tracking-wider">
+                  <label className="block text-[10px] font-extrabold text-stone-500 uppercase tracking-wider">
                     Date & Time
                   </label>
                   <button
@@ -499,7 +499,7 @@ export default function EditRequisitionModal({
                       const pad = (n: number) => String(n).padStart(2, '0');
                       setDateStr(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`);
                     }}
-                    className="text-[8px] font-black text-maroon-bg dark:text-gold-text uppercase hover:underline"
+                    className="text-[10px] font-extrabold text-maroon-bg dark:text-gold-text uppercase hover:underline"
                   >
                     Now
                   </button>
@@ -517,14 +517,14 @@ export default function EditRequisitionModal({
 
           {/* Section 2: Status, Purpose & Lifecycle */}
           <div className="bg-stone-50/80 dark:bg-stone-950/40 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 space-y-4">
-            <h4 className="text-[10px] font-black uppercase tracking-widest text-maroon-bg dark:text-gold-text flex items-center gap-1.5">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-maroon-bg dark:text-gold-text flex items-center gap-1.5">
               <Clock size={12} /> Status & Lifecycle Properties
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* Status */}
               <div>
-                <label className="block text-[9px] font-black text-stone-500 uppercase tracking-wider mb-1">
+                <label className="block text-[10px] font-extrabold text-stone-500 uppercase tracking-wider mb-1">
                   Requisition Status
                 </label>
                 <select
@@ -541,7 +541,7 @@ export default function EditRequisitionModal({
 
               {/* Purpose / Remarks */}
               <div>
-                <label className="block text-[9px] font-black text-stone-500 uppercase tracking-wider mb-1">
+                <label className="block text-[10px] font-extrabold text-stone-500 uppercase tracking-wider mb-1">
                   Purpose / Category
                 </label>
                 <select
@@ -561,7 +561,7 @@ export default function EditRequisitionModal({
 
               {/* Event Date */}
               <div>
-                <label className="block text-[9px] font-black text-stone-500 uppercase tracking-wider mb-1">
+                <label className="block text-[10px] font-extrabold text-stone-500 uppercase tracking-wider mb-1">
                   Event Date (If applicable)
                 </label>
                 <input
@@ -577,7 +577,7 @@ export default function EditRequisitionModal({
             {/* Rejection / Justification Reason (shown if status requires or if desired) */}
             {(status === 'Rejected' || status === 'For Justification' || rejectionReason) && (
               <div className="pt-1">
-                <label className="block text-[9px] font-black text-red-600 dark:text-red-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <label className="block text-[10px] font-extrabold text-red-600 dark:text-red-400 uppercase tracking-wider mb-1 flex items-center gap-1">
                   <AlertTriangle size={11} /> Rejection / Justification Remarks
                 </label>
                 <input
@@ -594,12 +594,12 @@ export default function EditRequisitionModal({
 
           {/* Section 3: Notes & Attachment */}
           <div className="bg-stone-50/80 dark:bg-stone-950/40 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 space-y-3">
-            <h4 className="text-[10px] font-black uppercase tracking-widest text-maroon-bg dark:text-gold-text flex items-center gap-1.5">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-maroon-bg dark:text-gold-text flex items-center gap-1.5">
               <FileText size={12} /> Notes & Attachment
             </h4>
 
             <div>
-              <label className="block text-[9px] font-black text-stone-500 uppercase tracking-wider mb-1">
+              <label className="block text-[10px] font-extrabold text-stone-500 uppercase tracking-wider mb-1">
                 Request Details / Description
               </label>
               <textarea
@@ -613,7 +613,7 @@ export default function EditRequisitionModal({
             </div>
 
             <div>
-              <label className="block text-[9px] font-black text-stone-500 uppercase tracking-wider mb-1 flex items-center gap-1">
+              <label className="block text-[10px] font-extrabold text-stone-500 uppercase tracking-wider mb-1 flex items-center gap-1">
                 <Paperclip size={11} /> Attachment File URL
               </label>
               <div className="flex gap-2">
@@ -629,7 +629,7 @@ export default function EditRequisitionModal({
                   <button
                     type="button"
                     onClick={() => setAttachment('')}
-                    className="px-3 py-2 text-[9px] font-black uppercase rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-red-50 hover:text-red-600 text-stone-600 dark:text-stone-400 transition-colors"
+                    className="px-3 py-2 text-[10px] font-extrabold uppercase rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-red-50 hover:text-red-600 text-stone-600 dark:text-stone-400 transition-colors"
                   >
                     Clear
                   </button>
@@ -641,7 +641,7 @@ export default function EditRequisitionModal({
           {/* Section 4: Requested Items Manager */}
           <div className="bg-stone-50/80 dark:bg-stone-950/40 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <h4 className="text-[10px] font-black uppercase tracking-widest text-maroon-bg dark:text-gold-text flex items-center gap-1.5">
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-maroon-bg dark:text-gold-text flex items-center gap-1.5">
                 <Layers size={12} /> Requested Items ({items.length})
               </h4>
 
@@ -649,21 +649,21 @@ export default function EditRequisitionModal({
                 <button
                   type="button"
                   onClick={() => handleMarkAllReceived(true)}
-                  className="px-2.5 py-1 text-[8px] font-black uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg hover:bg-emerald-100 transition-colors flex items-center gap-1"
+                  className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg hover:bg-emerald-100 transition-colors flex items-center gap-1"
                 >
                   <PackageCheck size={10} /> Mark All Received
                 </button>
                 <button
                   type="button"
                   onClick={() => handleMarkAllReceived(false)}
-                  className="px-2.5 py-1 text-[8px] font-black uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-200 transition-colors"
+                  className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-200 transition-colors"
                 >
                   Reset Received
                 </button>
                 <button
                   type="button"
                   onClick={() => handleMarkAllBought(true)}
-                  className="px-2.5 py-1 text-[8px] font-black uppercase tracking-wider bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 transition-colors flex items-center gap-1"
+                  className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 transition-colors flex items-center gap-1"
                 >
                   <ShoppingBag size={10} /> Mark All Bought
                 </button>
@@ -672,7 +672,7 @@ export default function EditRequisitionModal({
 
             {/* Existing Items List */}
             <div className="flex items-center justify-between px-1 mb-1">
-              <span className="text-[10px] font-black uppercase text-amber-800 dark:text-amber-400 flex items-center gap-1.5">
+              <span className="text-[10px] font-extrabold uppercase text-amber-800 dark:text-amber-400 flex items-center gap-1.5">
                 <ArrowDownAZ size={13} className="text-amber-600 dark:text-amber-400" />
                 Line Items ({items.length}) • Sorted: Food → Beverages → Non-Food → Office Supplies (A–Z)
               </span>
@@ -703,7 +703,7 @@ export default function EditRequisitionModal({
                           handleUpdateItemField(item.id, 'category', nextCat);
                           toast.success(`"${item.name}" category changed to ${nextCat}`);
                         }}
-                        className={`px-2 py-0.5 rounded text-[8px] font-black uppercase border flex items-center gap-1 whitespace-nowrap cursor-pointer hover:opacity-85 hover:scale-105 active:scale-95 transition-all shadow-2xs select-none ${catStyle.badgeClass}`}
+                        className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border flex items-center gap-1 whitespace-nowrap cursor-pointer hover:opacity-85 hover:scale-105 active:scale-95 transition-all shadow-2xs select-none ${catStyle.badgeClass}`}
                         title="Click to toggle category (Food → Non-Food → Beverages → Office Supplies)"
                       >
                         <span className={`w-1 h-1 rounded-full ${catStyle.dotClass}`} />
@@ -721,7 +721,7 @@ export default function EditRequisitionModal({
                     <div className="flex items-center gap-2 flex-wrap">
                       {/* Qty */}
                       <div className="flex items-center gap-1">
-                        <span className="text-[8px] font-black text-stone-400 uppercase">Qty:</span>
+                        <span className="text-[10px] font-extrabold text-stone-400 uppercase">Qty:</span>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -740,7 +740,7 @@ export default function EditRequisitionModal({
 
                       {/* Unit */}
                       <div className="flex items-center gap-1">
-                        <span className="text-[8px] font-black text-stone-400 uppercase">Unit:</span>
+                        <span className="text-[10px] font-extrabold text-stone-400 uppercase">Unit:</span>
                         <input
                           type="text"
                           value={item.unit}
@@ -780,7 +780,7 @@ export default function EditRequisitionModal({
 
                       {/* SOH */}
                       <div className="flex items-center gap-1">
-                        <span className="text-[8px] font-black text-stone-400 uppercase">SOH:</span>
+                        <span className="text-[10px] font-extrabold text-stone-400 uppercase">SOH:</span>
                         <input
                           type="number"
                           min="0"
@@ -820,7 +820,7 @@ export default function EditRequisitionModal({
                       <button
                         type="button"
                         onClick={() => handleToggleItemReceived(item.id)}
-                        className={`px-2.5 py-1 rounded-lg font-black text-[9px] uppercase tracking-wider flex items-center gap-1 border transition-colors ${
+                        className={`px-2.5 py-1 rounded-lg font-extrabold text-[10px] uppercase tracking-wider flex items-center gap-1 border transition-colors ${
                           (item.received || item.completed)
                             ? 'bg-emerald-600 text-white border-emerald-600'
                             : 'bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700'
@@ -835,7 +835,7 @@ export default function EditRequisitionModal({
                         <button
                           type="button"
                           onClick={() => handleToggleItemBought(item.id)}
-                          className={`px-2.5 py-1 rounded-lg font-black text-[9px] uppercase tracking-wider flex items-center gap-1 border transition-colors ${
+                          className={`px-2.5 py-1 rounded-lg font-extrabold text-[10px] uppercase tracking-wider flex items-center gap-1 border transition-colors ${
                             item.bought
                               ? 'bg-blue-600 text-white border-blue-600'
                               : 'bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700'
@@ -850,7 +850,7 @@ export default function EditRequisitionModal({
                       <button
                         type="button"
                         onClick={() => handleUpdateItemField(item.id, 'rejected', !item.rejected)}
-                        className={`px-2 py-1 rounded-lg font-black text-[9px] uppercase tracking-wider border transition-colors ${
+                        className={`px-2 py-1 rounded-lg font-extrabold text-[10px] uppercase tracking-wider border transition-colors ${
                           item.rejected
                             ? 'bg-red-600 text-white border-red-600'
                             : 'bg-stone-50 dark:bg-stone-800 text-stone-400 border-stone-200 dark:border-stone-700 hover:text-red-500'
@@ -868,14 +868,14 @@ export default function EditRequisitionModal({
             {/* Add New Item Sub-form */}
             <div className="pt-3 border-t border-stone-200 dark:border-stone-800 space-y-2">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-[9px] font-black uppercase tracking-wider text-stone-500 flex items-center gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-500 flex items-center gap-1">
                   <Plus size={11} /> Add Another Item
                 </span>
                 {isAdmin && (
                   <button
                     type="button"
                     onClick={() => setIsMasterListOpen(true)}
-                    className="px-2.5 py-1 text-[8px] font-black uppercase tracking-wider bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                     title="Open Master Requested Items Spreadsheet"
                   >
                     <FileSpreadsheet size={11} className="text-amber-600 dark:text-amber-400" />
@@ -917,7 +917,7 @@ export default function EditRequisitionModal({
                             className="w-full px-3 py-2 text-left hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-between border-b border-stone-100 dark:border-stone-800/50 last:border-0"
                           >
                             <span className="text-xs font-bold text-stone-900 dark:text-stone-100">{item.name}</span>
-                            <span className="text-[9px] font-bold text-stone-400 uppercase">{item.stock} {item.unit}</span>
+                            <span className="text-[10px] font-bold text-stone-400 uppercase">{item.stock} {item.unit}</span>
                           </button>
                         ))}
                       </div>
@@ -965,7 +965,7 @@ export default function EditRequisitionModal({
                       type="button"
                       onClick={handleAddNewItem}
                       disabled={!newItemName.trim()}
-                      className="px-4 py-2 maroon-bg text-white dark:bg-gold-text dark:text-stone-950 font-black text-xs rounded-xl shadow-sm hover:opacity-90 disabled:opacity-40 transition-opacity flex items-center justify-center gap-1"
+                      className="px-4 py-2 maroon-bg text-white dark:bg-gold-text dark:text-stone-950 font-extrabold text-xs rounded-xl shadow-sm hover:opacity-90 disabled:opacity-40 transition-opacity flex items-center justify-center gap-1"
                     >
                       <Plus size={14} /> Add
                     </button>
@@ -994,7 +994,7 @@ export default function EditRequisitionModal({
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="px-6 py-2.5 rounded-xl maroon-bg text-white dark:bg-gold-text dark:text-stone-950 font-black text-xs uppercase tracking-wider shadow-md hover:opacity-95 disabled:opacity-50 transition-all flex items-center gap-2"
+            className="px-6 py-2.5 rounded-xl maroon-bg text-white dark:bg-gold-text dark:text-stone-950 font-extrabold text-xs uppercase tracking-wider shadow-md hover:opacity-95 disabled:opacity-50 transition-all flex items-center gap-2"
           >
             {isSaving ? (
               <>Saving Changes...</>

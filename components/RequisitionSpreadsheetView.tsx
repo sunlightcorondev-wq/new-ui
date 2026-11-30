@@ -606,21 +606,21 @@ export default function RequisitionSpreadsheetView({
   const getStatusBadge = (status: RequestStatus) => {
     switch (status) {
       case 'Pending':
-        return 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800';
+        return 'bg-stone-100 text-stone-600 border-stone-200 dark:bg-white/[0.07] dark:text-stone-300 dark:border-white/10';
       case 'For signing':
-        return 'bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border-purple-300 dark:border-purple-800';
+        return 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-300 dark:border-purple-500/25';
       case 'In Progress':
-        return 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800';
+        return 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/25';
       case 'For Pick Up':
-        return 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800';
+        return 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/25';
       case 'Completed':
-        return 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-300 dark:border-stone-700';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/25';
       case 'Rejected':
-        return 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 border-red-300 dark:border-red-800';
+        return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/25';
       case 'For Justification':
-        return 'bg-orange-100 dark:bg-orange-950/60 text-orange-800 dark:text-orange-300 border-orange-300 dark:border-orange-800';
+        return 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/10 dark:text-orange-300 dark:border-orange-500/25';
       default:
-        return 'bg-stone-100 text-stone-800 border-stone-300';
+        return 'bg-stone-100 text-stone-600 border-stone-200 dark:bg-white/[0.07] dark:text-stone-300 dark:border-white/10';
     }
   };
 
@@ -647,15 +647,15 @@ export default function RequisitionSpreadsheetView({
       <div className={`bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-xs overflow-hidden flex flex-col ${isMaximized ? "flex-1 h-full" : ""}`}>
         
         {/* Top Control Bar */}
-        <div className="p-2.5 sm:p-3 border-b border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2 bg-stone-50/80 dark:bg-stone-950/60">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 bg-stone-50/60 px-2.5 py-2 dark:border-white/[0.06] dark:bg-white/[0.02] sm:px-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-600 text-white rounded-xl text-xs font-black tracking-wide shadow-2xs">
+            <div className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
               <FileSpreadsheet size={14} />
               <span>Spreadsheet</span>
             </div>
 
             {/* Mode Switcher: Requisitions vs Flat Line Items */}
-            <div className="flex items-center bg-stone-200/80 dark:bg-stone-800 p-0.5 rounded-xl text-xs">
+            <div className="flex items-center gap-0.5 rounded-lg bg-stone-200/60 p-0.5 dark:bg-white/[0.05]">
               <button
                 id="btn-sheet-mode-requisitions"
                 onClick={() => setSheetMode('requisitions')}
@@ -922,7 +922,7 @@ export default function RequisitionSpreadsheetView({
                     const ids = Array.from(selectedReqIds) as string[];
                     onOpenCombineModal(ids[0], ids[1]);
                   }}
-                  className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider rounded bg-amber-500 hover:bg-amber-600 text-stone-950 flex items-center gap-1 shadow-2xs cursor-pointer animate-pulse"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-amber-500 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-950 transition-colors hover:bg-amber-600"
                   title="Combine these 2 selected requisitions into a single order"
                 >
                   <GitMerge size={11} />
@@ -931,19 +931,19 @@ export default function RequisitionSpreadsheetView({
               )}
               <button
                 onClick={() => handleBulkStatus('In Progress')}
-                className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded bg-blue-600 text-white hover:bg-blue-700"
+                className="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] rounded bg-blue-600 text-white hover:bg-blue-700"
               >
                 In Progress
               </button>
               <button
                 onClick={() => handleBulkStatus('For Pick Up')}
-                className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded bg-emerald-600 text-white hover:bg-emerald-700"
+                className="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] rounded bg-emerald-600 text-white hover:bg-emerald-700"
               >
                 For Pick Up
               </button>
               <button
                 onClick={() => handleBulkStatus('Completed')}
-                className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded bg-stone-700 text-white hover:bg-stone-800"
+                className="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] rounded bg-stone-700 text-white hover:bg-stone-800"
               >
                 Completed
               </button>
@@ -962,7 +962,7 @@ export default function RequisitionSpreadsheetView({
           {sheetMode === 'requisitions' ? (
             /* MODE 1: REQUISITIONS OVERVIEW SHEET (SHOWS ALL DETAILS IN WINDOW) */
             <table className={`w-full text-left border-collapse ${fontSize} select-text ${fitToWindow ? 'table-auto' : 'min-w-[1050px]'}`}>
-              <thead className="bg-stone-100 dark:bg-stone-950/95 text-stone-600 dark:text-stone-400 font-black uppercase tracking-wider text-[10px] sticky top-0 z-20 border-b border-stone-200 dark:border-stone-800 shadow-2xs">
+              <thead className="sticky top-0 z-20 border-b border-stone-200 bg-stone-50 text-[10px] font-semibold uppercase tracking-[0.06em] text-stone-500 dark:border-white/[0.07] dark:bg-stone-900 dark:text-stone-400">
                 <tr>
                   <th className={`${cellPadding} w-8 text-center border-r border-stone-200 dark:border-stone-800`}>
                     <input
@@ -1010,7 +1010,7 @@ export default function RequisitionSpreadsheetView({
                       <span>All Items & Fulfillment Details</span>
                       <button
                         onClick={toggleAllExpansion}
-                        className="text-[9px] font-bold text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 underline"
+                        className="text-[10px] font-bold text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 underline"
                       >
                         {expandedRowIds.size === filteredRequisitions.length ? 'Collapse Rows' : 'Expand Rows'}
                       </button>
@@ -1078,7 +1078,7 @@ export default function RequisitionSpreadsheetView({
                                 >
                                   {isExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                                 </button>
-                                <span className="text-maroon-bg dark:text-gold-text font-black font-mono whitespace-nowrap">
+                                <span className="text-maroon-bg dark:text-gold-text font-extrabold font-mono whitespace-nowrap">
                                   {req.id}
                                 </span>
                                 <button
@@ -1092,7 +1092,7 @@ export default function RequisitionSpreadsheetView({
                               </div>
                               
                               <div className="flex items-center gap-1">
-                                <span className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider border ${
+                                <span className={`px-1.5 py-0.2 rounded text-[11px] font-semibold uppercase tracking-[0.08em] border ${
                                   isManila
                                     ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700'
                                     : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700'
@@ -1194,7 +1194,7 @@ export default function RequisitionSpreadsheetView({
                             ) : (
                               <div className="space-y-1 group relative">
                                 <div className="flex items-center gap-1 flex-wrap">
-                                  <span className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider ${
+                                  <span className={`px-1.5 py-0.2 rounded text-[11px] font-semibold uppercase tracking-[0.08em] ${
                                     req.remarks === 'Urgent' 
                                       ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 font-bold'
                                       : req.remarks === 'Payment'
@@ -1212,7 +1212,7 @@ export default function RequisitionSpreadsheetView({
                                     <Edit3 size={10} />
                                   </button>
                                   {req.eventDate && (
-                                    <span className="text-[9px] font-mono text-amber-700 dark:text-gold-text">
+                                    <span className="text-[10px] font-mono text-amber-700 dark:text-gold-text">
                                       📅 {req.eventDate}
                                     </span>
                                   )}
@@ -1256,7 +1256,7 @@ export default function RequisitionSpreadsheetView({
                                       ) : (
                                         <div className="flex items-center gap-1 group relative">
                                           <span 
-                                            className="font-mono font-black text-maroon-bg dark:text-gold-text whitespace-nowrap cursor-pointer hover:underline"
+                                            className="font-mono font-extrabold text-maroon-bg dark:text-gold-text whitespace-nowrap cursor-pointer hover:underline"
                                             title="Double-click to edit quantity"
                                             onDoubleClick={() => startCellEdit(`${req.id}-${item.id}`, 'itemQty', req.id, item.quantity, item.id)}
                                           >
@@ -1272,7 +1272,7 @@ export default function RequisitionSpreadsheetView({
                                           </button>
                                         </div>
                                       )}
-                                      <span className={`px-1 py-0.2 rounded text-[8px] font-black uppercase tracking-wider border flex items-center gap-0.5 flex-shrink-0 ${catStyle.badgeClass}`}>
+                                      <span className={`px-1 py-0.2 rounded text-[11px] font-semibold uppercase tracking-[0.08em] border flex items-center gap-0.5 flex-shrink-0 ${catStyle.badgeClass}`}>
                                         <span className={`w-1 h-1 rounded-full ${catStyle.dotClass}`} />
                                         {itemCat}
                                       </span>
@@ -1311,7 +1311,7 @@ export default function RequisitionSpreadsheetView({
                                         <button
                                           type="button"
                                           onClick={(e) => toggleItemReceived(req, item.id, e)}
-                                          className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider flex items-center gap-0.5 transition-colors cursor-pointer ${
+                                          className={`px-1.5 py-0.2 rounded text-[11px] font-semibold uppercase tracking-[0.08em] flex items-center gap-0.5 transition-colors cursor-pointer ${
                                             item.received 
                                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' 
                                               : 'bg-stone-200 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-emerald-100 hover:text-emerald-800'
@@ -1378,7 +1378,7 @@ export default function RequisitionSpreadsheetView({
                               />
                             ) : (
                               <div className="flex items-center gap-1 group relative">
-                                <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border flex-1 text-center ${getStatusBadge(req.status)}`}>
+                                <span className={`flex-1 rounded-md border px-2 py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide ${getStatusBadge(req.status)}`}>
                                   {req.status}
                                 </span>
                                 <button
@@ -1399,7 +1399,7 @@ export default function RequisitionSpreadsheetView({
                               <div className="flex items-center justify-center gap-1">
                                 <button
                                   onClick={() => onOpenModalEdit(req)}
-                                  className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 transition-colors"
+                                  className="px-1.5 py-0.5 text-[10px] font-extrabold uppercase rounded bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 transition-colors"
                                   title="Edit any detail for this requisition"
                                 >
                                   Edit
@@ -1407,7 +1407,7 @@ export default function RequisitionSpreadsheetView({
                                 {isAdmin && onPrintVoucher && (
                                   <button
                                     onClick={() => onPrintVoucher(req)}
-                                    className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-0.5 cursor-pointer"
+                                    className="px-1.5 py-0.5 text-[10px] font-extrabold uppercase rounded bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-0.5 cursor-pointer"
                                     title="Print Official Hotel Voucher"
                                   >
                                     <Printer size={9} className="text-amber-500" />
@@ -1417,7 +1417,7 @@ export default function RequisitionSpreadsheetView({
                                 {isAdmin && onOpenCombineModal && (
                                   <button
                                     onClick={() => onOpenCombineModal(req.id)}
-                                    className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-0.5"
+                                    className="px-1.5 py-0.5 text-[10px] font-extrabold uppercase rounded bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-0.5"
                                     title="Combine this requisition with another request"
                                   >
                                     <GitMerge size={9} className="text-amber-500" />
@@ -1427,7 +1427,7 @@ export default function RequisitionSpreadsheetView({
                                 {isAdmin && onOpenTransferModal && (
                                   <button
                                     onClick={() => onOpenTransferModal(req.id)}
-                                    className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-0.5"
+                                    className="px-1.5 py-0.5 text-[10px] font-extrabold uppercase rounded bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-0.5"
                                     title="Transfer items from this request to another"
                                   >
                                     <ArrowRightLeft size={9} className="text-blue-500" />
@@ -1475,7 +1475,7 @@ export default function RequisitionSpreadsheetView({
                                 return (
                                   <button
                                     onClick={(e) => { e.stopPropagation(); onStatusUpdate(req.id, next); }}
-                                    className={`w-full py-1 rounded text-[8px] font-black uppercase tracking-tighter flex items-center justify-center gap-1 border shadow-xs active:scale-95 transition-all ${
+                                    className={`w-full py-1 rounded text-[10px] font-extrabold uppercase tracking-tighter flex items-center justify-center gap-1 border shadow-xs active:scale-95 transition-all ${
                                       isRelease
                                         ? 'bg-blue-600 text-white border-blue-700 hover:bg-blue-700'
                                         : 'bg-stone-800 text-gold-text border-stone-700 hover:bg-black'
@@ -1503,14 +1503,14 @@ export default function RequisitionSpreadsheetView({
                                     {isAdmin && onPrintVoucher && (
                                       <button
                                         onClick={() => onPrintVoucher(req)}
-                                        className="text-[10px] font-black text-amber-700 dark:text-gold-text hover:underline flex items-center gap-1 cursor-pointer"
+                                        className="text-[10px] font-extrabold text-amber-700 dark:text-gold-text hover:underline flex items-center gap-1 cursor-pointer"
                                       >
                                         <Printer size={11} /> Print Voucher
                                       </button>
                                     )}
                                     <button
                                       onClick={() => onOpenModalEdit(req)}
-                                      className="text-[10px] font-black text-amber-700 dark:text-gold-text hover:underline flex items-center gap-1"
+                                      className="text-[10px] font-extrabold text-amber-700 dark:text-gold-text hover:underline flex items-center gap-1"
                                     >
                                       <Edit3 size={11} /> Edit in Full Modal
                                     </button>
@@ -1518,7 +1518,7 @@ export default function RequisitionSpreadsheetView({
                                 </div>
 
                                 <table className="w-full text-left text-xs border-collapse">
-                                  <thead className="text-[9px] font-black uppercase text-stone-400 border-b border-stone-200 dark:border-stone-800">
+                                  <thead className="text-[10px] font-extrabold uppercase text-stone-400 border-b border-stone-200 dark:border-stone-800">
                                     <tr>
                                       <th className="py-1 px-2">#</th>
                                       <th className="py-1 px-2">Item Description</th>
@@ -1558,7 +1558,7 @@ export default function RequisitionSpreadsheetView({
                                                 >
                                                   <Edit3 size={10} />
                                                 </button>
-                                                <span className={`px-1.5 py-0.5 rounded text-[8px] font-black uppercase border flex items-center gap-0.5 ${catStyle.badgeClass}`}>
+                                                <span className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase border flex items-center gap-0.5 ${catStyle.badgeClass}`}>
                                                   <span className={`w-1 h-1 rounded-full ${catStyle.dotClass}`} />
                                                   {itemCat}
                                                 </span>
@@ -1655,7 +1655,7 @@ export default function RequisitionSpreadsheetView({
                                             <td className="py-1 px-2">
                                               <button
                                                 onClick={(e) => toggleItemReceived(req, item.id, e)}
-                                                className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider flex items-center gap-1 transition-all border ${
+                                                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] flex items-center gap-1 transition-all border ${
                                                   item.received
                                                     ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
                                                     : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 border-stone-300 dark:border-stone-700 hover:border-emerald-500'
@@ -1693,7 +1693,7 @@ export default function RequisitionSpreadsheetView({
           ) : (
             /* MODE 2: DETAILED FLAT LINE-ITEM SPREADSHEET (ALL DETAILS) */
             <table className={`w-full text-left border-collapse ${fontSize} select-text ${fitToWindow ? 'table-auto' : 'min-w-[1100px]'}`}>
-              <thead className="bg-stone-100 dark:bg-stone-950/95 text-stone-600 dark:text-stone-400 font-black uppercase tracking-wider text-[10px] sticky top-0 z-20 border-b border-stone-200 dark:border-stone-800 shadow-2xs">
+              <thead className="sticky top-0 z-20 border-b border-stone-200 bg-stone-50 text-[10px] font-semibold uppercase tracking-[0.06em] text-stone-500 dark:border-white/[0.07] dark:bg-stone-900 dark:text-stone-400">
                 <tr>
                   <th className={`${cellPadding} w-8 text-center border-r border-stone-200 dark:border-stone-800 font-mono`}>#</th>
                   <th className={`${cellPadding} border-r border-stone-200 dark:border-stone-800 whitespace-nowrap`}>PR #</th>
@@ -1812,7 +1812,7 @@ export default function RequisitionSpreadsheetView({
                           )}
                         </td>
                         <td className={`${cellPadding} border-r border-stone-200 dark:border-stone-800 whitespace-nowrap`}>
-                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase border ${
+                          <span className={`px-1.5 py-0.2 rounded text-[10px] font-extrabold uppercase border ${
                             isManila
                               ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border-amber-300'
                               : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200'
@@ -1924,7 +1924,7 @@ export default function RequisitionSpreadsheetView({
                           {isManila ? (
                             <button
                               onClick={() => toggleItemReceived(req, item.id)}
-                              className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider inline-flex items-center gap-1 border cursor-pointer ${
+                              className={`px-1.5 py-0.2 rounded text-[11px] font-semibold uppercase tracking-[0.08em] inline-flex items-center gap-1 border cursor-pointer ${
                                 item.received
                                   ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-300'
                                   : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400 border-stone-300 hover:border-emerald-500'
@@ -1969,7 +1969,7 @@ export default function RequisitionSpreadsheetView({
                                 </button>
                               </div>
                               {req.description && (
-                                <p className="text-[9px] text-stone-500 truncate" title={req.description}>
+                                <p className="text-[10px] text-stone-500 truncate" title={req.description}>
                                   {req.description}
                                 </p>
                               )}
@@ -1990,7 +1990,7 @@ export default function RequisitionSpreadsheetView({
                             />
                           ) : (
                             <div className="flex items-center gap-1 group relative">
-                              <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase border flex-1 text-center ${getStatusBadge(req.status)}`}>
+                              <span className={`flex-1 rounded-md border px-2 py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide ${getStatusBadge(req.status)}`}>
                                 {req.status}
                               </span>
                               <button
@@ -2008,14 +2008,14 @@ export default function RequisitionSpreadsheetView({
                           <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => onOpenModalEdit(req)}
-                              className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 transition-colors"
+                              className="px-1.5 py-0.5 text-[10px] font-extrabold uppercase rounded bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 transition-colors"
                             >
                               Edit
                             </button>
                             {isAdmin && onPrintVoucher && (
                               <button
                                 onClick={() => onPrintVoucher(req)}
-                                className="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-0.5 cursor-pointer"
+                                className="px-1.5 py-0.5 text-[10px] font-extrabold uppercase rounded bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-0.5 cursor-pointer"
                                 title="Print Official Hotel Voucher"
                               >
                                 <Printer size={9} className="text-amber-500" />
@@ -2067,7 +2067,7 @@ export default function RequisitionSpreadsheetView({
                   <FileSpreadsheet size={20} />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-stone-900 dark:text-stone-100">Sync Manila Requests</h3>
+                  <h3 className="text-base font-extrabold text-stone-900 dark:text-stone-100">Sync Manila Requests</h3>
                   <p className="text-xs text-stone-500 dark:text-stone-400">Import received & completed status from Google Sheets</p>
                 </div>
               </div>

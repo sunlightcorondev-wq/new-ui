@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, KeyRound, Eye, EyeOff, LogIn, ChevronRight } from 'lucide-react';
+import { ShieldCheck, KeyRound, Eye, EyeOff, LogIn, ChevronDown, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Department } from '../../types';
 import { verifyDepartmentPassword } from '../../services/database';
@@ -43,92 +43,117 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin, availableDepartme
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-[#1a0000] flex items-center justify-center p-6 overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-maroon-bg opacity-10 blur-[120px] rounded-full"></div>
-      </div>
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#140303] p-5 sm:p-8">
+      {/* A single, soft key light instead of layered blur orbs */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(55% 45% at 50% 30%, rgba(124, 14, 14, 0.5) 0%, rgba(20, 3, 3, 0) 72%)',
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3"
+        style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.45), rgba(0,0,0,0))' }}
+        aria-hidden="true"
+      />
 
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="relative w-full max-w-sm"
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="relative w-full max-w-[380px]"
       >
-        <div className="flex flex-col items-center mb-10">
-          <SunlightTextLogo light />
-          <div className="mt-4 flex items-center gap-2">
-            <div className="w-8 h-[1px] bg-gold-bg/20"></div>
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] gold-text">Terminal Access</span>
-            <div className="w-8 h-[1px] bg-gold-bg/20"></div>
+        <div className="mb-8 flex flex-col items-center">
+          <div className="scale-105">
+            <SunlightTextLogo light />
+          </div>
+          <div className="mt-5 flex items-center gap-3">
+            <span className="h-px w-10 bg-[#e2c15c]/25" aria-hidden="true" />
+            <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#e2c15c]/70">
+              Purchasing Department
+            </span>
+            <span className="h-px w-10 bg-[#e2c15c]/25" aria-hidden="true" />
           </div>
         </div>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-[32px] shadow-2xl">
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="space-y-4">
-              <div>
-                <label className="block text-[10px] font-black text-white/40 uppercase mb-2 ml-1 tracking-[0.1em]">Select Department</label>
-                <div className="relative group">
-                  <select 
-                    value={selectedDept || ""} 
-                    onChange={e => setSelectedDept(e.target.value as Department)}
-                    className="w-full bg-black/40 border border-white/10 px-4 py-4 rounded-2xl text-sm font-bold text-white outline-none focus:ring-2 focus:ring-gold-bg/30 appearance-none transition-all group-hover:border-white/20"
-                  >
-                    <option value="" className="bg-stone-900">Select Department...</option>
-                    {availableDepartments.map(d => (
-                      <option key={d} value={d} className="bg-stone-900 text-white">{d}</option>
-                    ))}
-                  </select>
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-white/20">
-                    <Shield size={16} />
-                  </div>
-                </div>
-              </div>
+        <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.035] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] backdrop-blur-md">
+          <div className="border-b border-white/[0.07] px-6 py-4">
+            <h1 className="font-serif text-lg leading-snug text-white">Sign in to your department</h1>
+            <p className="mt-0.5 text-[11px] text-stone-400">Use the access token issued by the purchasing office.</p>
+          </div>
 
-              <div>
-                <label className="block text-[10px] font-black text-white/40 uppercase mb-2 ml-1 tracking-[0.1em]">Verification Token</label>
-                <div className="relative group">
-                  <KeyRound size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-gold-text transition-colors" />
-                  <input 
-                    required 
-                    type={showPassword ? "text" : "password"} 
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    placeholder="Enter password..."
-                    className="w-full bg-black/40 border border-white/10 pl-12 pr-12 py-4 rounded-2xl text-sm font-bold text-white outline-none focus:ring-2 focus:ring-gold-bg/30 transition-all group-hover:border-white/20"
-                  />
-                  <button 
-                    type="button" 
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/20 hover:text-white transition-colors"
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
+          <form onSubmit={handleLogin} className="space-y-4 p-6">
+            <div>
+              <label htmlFor="login-dept" className="mb-1.5 block text-[11px] font-medium text-stone-400">
+                Department
+              </label>
+              <div className="relative">
+                <ShieldCheck size={15} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-stone-500" />
+                <select
+                  id="login-dept"
+                  value={selectedDept || ''}
+                  onChange={e => setSelectedDept(e.target.value as Department)}
+                  className="w-full cursor-pointer appearance-none rounded-xl border border-white/10 bg-black/30 py-3 pl-10 pr-9 text-[13px] font-medium text-white outline-none transition-colors hover:border-white/20 focus:border-gold-bg/50"
+                >
+                  <option value="">Select department…</option>
+                  {availableDepartments.map(d => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+                <ChevronDown size={14} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-500" />
               </div>
             </div>
 
-            <button 
-              type="submit" 
+            <div>
+              <label htmlFor="login-token" className="mb-1.5 block text-[11px] font-medium text-stone-400">
+                Access token
+              </label>
+              <div className="group relative">
+                <KeyRound size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 transition-colors group-focus-within:text-[#e2c15c]" />
+                <input
+                  id="login-token"
+                  required
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  autoComplete="current-password"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 py-3 pl-10 pr-11 text-[13px] font-medium text-white outline-none transition-colors placeholder:text-stone-500 hover:border-white/20 focus:border-gold-bg/50"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-500 transition-colors hover:text-white"
+                >
+                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
               disabled={isVerifying}
-              className="w-full py-4 bg-gradient-to-r from-gold-bg to-[#e0a94b] text-maroon-bg rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl hover:shadow-gold-bg/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 group disabled:opacity-50"
+              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#d8b545] to-gold-bg py-3 text-[12px] font-bold uppercase tracking-[0.12em] text-[#2d0202] shadow-[0_10px_24px_-14px_rgba(197,160,40,0.9)] transition-all hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isVerifying ? (
-                <div className="w-5 h-5 border-2 border-maroon-bg/30 border-t-maroon-bg rounded-full animate-spin"></div>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#2d0202]/25 border-t-[#2d0202]" />
               ) : (
                 <>
-                  <LogIn size={18} />
-                  Establish Link
-                  <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                  <LogIn size={15} />
+                  Enter workspace
+                  <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                 </>
               )}
             </button>
           </form>
         </div>
 
-        <div className="mt-8 text-center">
-          <p className="text-[9px] font-bold text-white/20 uppercase tracking-[0.3em]">Authorized Personnel Only</p>
-        </div>
+        <p className="mt-6 text-center text-[10px] uppercase tracking-[0.2em] text-stone-600">
+          Authorized personnel only
+        </p>
       </motion.div>
     </div>
   );
