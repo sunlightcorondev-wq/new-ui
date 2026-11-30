@@ -59,3 +59,27 @@ selectors (`#printable-area`, `.page-sheet-container`), form field names and ord
 ## Not changed
 
 - `server.ts`, `services/*`, `api/*` — no server-side edits.
+
+## What shipped (commit a81dd5b)
+
+| Area | Change |
+|---|---|
+| Foundation | Design tokens, `.view-shell`, `.section-label`, `.table-zebra`, `.app-surface` scrim, focus-visible ring, reduced-motion, calm `animate-breathe` |
+| Type | JetBrains Mono for IDs/quantities; 385 `font-black` → `font-extrabold`; 217 8–9px labels → 10–11px; long-form labels sentence-cased; text shadows removed |
+| Radius | Grammar: cards 16px, controls 12px, pills full — every `rounded-[32px]/[24px]/3xl` normalised |
+| Shell | New sidebar (branded rail, active maroon chip, storage meter, persisted collapse) + real mobile navigation (top bar + bottom dock) |
+| Header | Status pill, 36px icon buttons, notification panel with empty state, dark-mode toggle order |
+| Screens | `PageHeader` across Dashboard / Requisitions / Create / Inventory / Departments / Settings; KPI row as one surface; alert banner as a notice; semantic severity palette; dark-aware chart axes; inventory navy removed; settings toggles unified via `Switch` |
+| A11y | Visible focus rings, `aria-pressed`/`aria-current`, labelled icon buttons, 44px mobile targets, reduced-motion |
+| Infra | `vite.config.ts` `allowedHosts: true` so the preview host loads; `.gitignore` |
+
+## Verification
+
+- `npx tsc --noEmit` → clean
+- `npx vite build` → 3022 modules transformed, built OK
+- Dev server: `/` → 200 on localhost **and** on the preview host (was 403)
+- `git diff --stat -- server.ts services api` → empty (no server changes)
+
+Executable browser screenshots were not possible in this sandbox (Chromium cannot
+launch: missing `libnss3` and the apt mirror is unreachable); verification was therefore
+static — type-check, full production build, module-transform checks and code review.
