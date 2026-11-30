@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunlight Eco-Tourism Island Resort - Purchasing & Inventory System (Demo)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        maroon: { 50: '#fdf2f2', 800: '#871a1a', 900: '#711a1a', 950: '#4a0404' },
+                        gold: { 400: '#e8b03e', 500: '#d4af37', 600: '#c58b21' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f5f5f4; color: #1c1917; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Playfair Display', serif; }
+        .maroon-bg { background-color: #4a0404; }
+        .gold-text { color: #d4af37; }
+        .gold-bg { background-color: #d4af37; }
+        .maroon-text { color: #4a0404; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            .print-sheet { box-shadow: none !important; margin: 0 !important; width: 100% !important; }
+        }
+    </style>
+</head>
+<body class="bg-stone-100 text-stone-900 min-h-screen flex flex-col antialiased">
+
+    <!-- LOGIN GATE MODAL -->
+    <div id="login-gate" class="fixed inset-0 z-50 bg-[#4a0404] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-[32px] p-8 shadow-2xl border border-stone-200 text-center space-y-6">
+            <div>
+                <h1 class="text-2xl font-black text-stone-900 tracking-wider">SUNLIGHT RESORT</h1>
+                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-amber-700 mt-1">Purchasing & Inventory System</p>
+            </div>
+            <div class="space-y-3 text-left">
+                <label class="block text-xs font-bold uppercase text-stone-500">Select Your Department / Role</label>
+                <select id="login-dept-select" class="w-full bg-stone-50 border border-stone-200 px-4 py-3 rounded-xl text-xs font-bold text-stone-900 outline-none focus:ring-2 focus:ring-amber-500/20">
+                    <option value="Purchasing">Purchasing Department (Admin)</option>
+                    <option value="Admin">Admin Management</option>
+                    <option value="Main Kitchen">Main Kitchen</option>
+                    <option value="Housekeeping">Housekeeping</option>
+                    <option value="F&B Service">F&B Service</option>
+                    <option value="Front Office">Front Office</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Maintenance">POMEC / Maintenance</option>
+                </select>
+            </div>
+            <button onclick="handleLogin()" class="w-full py-4 bg-[#4a0404] text-[#d4af37] font-black text-xs uppercase tracking-widest rounded-2xl shadow-lg hover:bg-black transition-all cursor-pointer">
+                Enter System (Offline Demo)
+            </button>
+            <p class="text-[10px] text-stone-400 italic">Standalone Demo Mode • No internet or database required</p>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="app-wrapper" class="hidden flex-1 flex flex-col md:flex-row h-screen overflow-hidden">
+        
+        <!-- SIDEBAR -->
+        <aside class="w-full md:w-64 bg-stone-950 text-white flex flex-row md:flex-col justify-between p-3 md:p-6 border-r border-stone-800 z-20 shrink-0">
+            <div class="flex items-center md:flex-col gap-4 md:items-start w-full">
+                <div class="hidden md:block">
+                    <h2 class="text-lg font-black tracking-widest gold-text">SUNLIGHT</h2>
+                    <p class="text-[8px] tracking-[0.2em] text-stone-400 uppercase">Coron Resort</p>
+                </div>
+                <nav class="flex md:flex-col gap-1 w-full justify-around md:justify-start mt-2">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-stone-400 hover:bg-stone-900 hover:text-white transition-all w-full text-left">
+                        <span>📊 Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('requisitions')" id="nav-requisitions" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-stone-400 hover:bg-stone-900 hover:text-white transition-all w-full text-left">
+                        <span>📋 Requisitions</span>
+                    </button>
+                    <button onclick="switchTab('new-request')" id="nav-new-request" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-stone-400 hover:bg-stone-900 hover:text-white transition-all w-full text-left">
+                        <span>➕ New Request</span>
+                    </button>
+                    <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-stone-400 hover:bg-stone-900 hover:text-white transition-all w-full text-left">
+                        <span>📦 Inventory & Ledger</span>
+                    </button>
+                    <button onclick="switchTab('print-studio')" id="nav-print-studio" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-stone-400 hover:bg-stone-900 hover:text-white transition-all w-full text-left">
+                        <span>🖨️ Print Studio</span>
+                    </button>
+                    <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-stone-400 hover:bg-stone-900 hover:text-white transition-all w-full text-left">
+                        <span>⚙️ Settings</span>
+                    </button>
+                </nav>
+            </div>
+            <div class="hidden md:block pt-4 border-t border-stone-800 text-[10px] text-stone-500">
+                <p id="sidebar-user-role" class="font-bold text-stone-300">Purchasing</p>
+                <p class="text-[9px] text-emerald-400 mt-0.5">● Offline Demo Active</p>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-y-auto bg-stone-100 p-4 md:p-8">
+            
+            <!-- HEADER BAR -->
+            <header class="flex items-center justify-between pb-6 mb-6 border-b border-stone-200">
+                <div>
+                    <h2 id="header-title" class="text-2xl font-black text-stone-900 tracking-tight">Dashboard Overview</h2>
+                    <p id="header-subtitle" class="text-xs text-stone-500 mt-0.5">Welcome to Sunlight Resort Purchasing & Inventory Management System.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleLightestMode()" id="lightest-mode-pill" class="px-3 py-1.5 rounded-full bg-stone-200 text-stone-800 font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer">
+                        ⚡ Lightest Mode (Lenovo M8 Optimized)
+                    </button>
+                    <span id="header-dept-badge" class="px-3 py-1 bg-[#4a0404] text-[#d4af37] rounded-full text-xs font-black uppercase tracking-wider">
+                        Purchasing
+                    </span>
+                </div>
+            </header>
+
+            <!-- TAB CONTENT CONTAINER -->
+            <div id="content-container">
+                <!-- Dynamically rendered tabs -->
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MASTER LIST SPREADSHEET MODAL -->
+    <div id="master-list-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-4xl max-h-[85vh] rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+            <div class="p-5 bg-stone-900 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="font-black text-sm uppercase tracking-wider">Master Requested Items Spreadsheet</h3>
+                    <p class="text-[10px] text-stone-400">Comprehensive database of all items ever requested across departments.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="clearMasterList()" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider cursor-pointer">
+                        Clear Masterlist
+                    </button>
+                    <button onclick="closeMasterListModal()" class="text-stone-400 hover:text-white p-1">✕</button>
+                </div>
+            </div>
+            <div class="p-4 border-b border-stone-200 flex items-center gap-3">
+                <input type="text" id="master-search" oninput="renderMasterListTable()" placeholder="Search master items by name, unit, or department..." class="flex-1 bg-stone-50 border border-stone-200 px-4 py-2 rounded-xl text-xs font-bold outline-none">
+                <select id="master-cat-filter" onchange="renderMasterListTable()" class="bg-stone-50 border border-stone-200 px-3 py-2 rounded-xl text-xs font-bold outline-none">
+                    <option value="All">All Categories</option>
+                    <option value="Food">Food</option>
+                    <option value="Beverages">Beverages</option>
+                    <option value="Non-Food">Non-Food</option>
+                    <option value="Office Supplies">Office Supplies</option>
+                </select>
+            </div>
+            <div class="flex-1 overflow-auto p-4">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-stone-100 text-stone-600 text-[10px] font-black uppercase tracking-wider border-b border-stone-200">
+                            <th class="p-3 w-10 text-center"><input type="checkbox" id="master-select-all" onclick="toggleSelectAllMaster(this)"></th>
+                            <th class="p-3">Category</th>
+                            <th class="p-3">Item Name & Specifications</th>
+                            <th class="p-3 text-center">Unit</th>
+                            <th class="p-3 text-center">Requests</th>
+                            <th class="p-3 text-right">Total Qty</th>
+                            <th class="p-3 text-right">Est. Price</th>
+                            <th class="p-3 text-center">SOH</th>
+                        </tr>
+                    </thead>
+                    <tbody id="master-list-tbody" class="divide-y divide-stone-100">
+                        <!-- Rendered via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-4 bg-stone-50 border-t border-stone-200 flex justify-between items-center">
+                <span id="master-selected-count" class="text-xs font-bold text-stone-600">0 items selected</span>
+                <div class="flex gap-2">
+                    <button onclick="closeMasterListModal()" class="px-4 py-2 text-xs font-bold text-stone-600 hover:bg-stone-100 rounded-xl">Close</button>
+                    <button onclick="addSelectedMasterToRequest()" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-md">Add Selected to Request</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINT STUDIO MODAL -->
+    <div id="print-studio-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-5xl h-[92vh] rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+            <div class="p-4 bg-stone-900 text-white flex justify-between items-center no-print">
+                <div class="flex items-center gap-3">
+                    <h3 class="font-black text-sm uppercase tracking-wider">Purchase Requisition Print Studio</h3>
+                    <span id="print-doc-id-badge" class="px-2 py-0.5 bg-amber-500 text-stone-950 text-[10px] font-black rounded font-mono">PR-001</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="window.print()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-stone-950 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer">
+                        🖨️ Print Voucher
+                    </button>
+                    <button onclick="closePrintStudioModal()" class="text-stone-400 hover:text-white p-1 text-lg font-bold">✕</button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-auto bg-stone-200 p-8 flex items-center justify-center">
+                <!-- PRINTABLE VOUCHER A4 SHEET -->
+                <div id="printable-voucher-sheet" class="print-sheet bg-white w-[210mm] min-h-[296.5mm] p-6 text-black box-border shadow-2xl flex flex-col justify-between font-sans relative">
+                    <div>
+                        <!-- Header -->
+                        <div class="text-center pb-3 border-b-2 border-black mb-4">
+                            <h2 class="text-lg font-black tracking-widest uppercase">SUNLIGHT ECO-TOURISM ISLAND RESORT</h2>
+                            <p class="text-[9px] font-bold uppercase tracking-widest text-stone-600">Coron, Palawan • Purchase & Material Requisition Form</p>
+                        </div>
+                        
+                        <!-- Meta Info -->
+                        <div class="grid grid-cols-2 gap-4 text-[10px] font-bold mb-4 bg-stone-50 p-3 border border-stone-300">
+                            <div class="space-y-1">
+                                <div class="flex"><span class="w-28 text-stone-500">PR NUMBER:</span> <span id="pv-pr-id" class="font-mono">SGHC-2026-001</span></div>
+                                <div class="flex"><span class="w-28 text-stone-500">DEPARTMENT:</span> <span id="pv-dept">MAIN KITCHEN</span></div>
+                                <div class="flex"><span class="w-28 text-stone-500">REQUESTOR:</span> <span id="pv-requester">CHEF MARCO</span></div>
+                            </div>
+                            <div class="space-y-1 text-right">
+                                <div class="flex justify-end"><span class="w-28 text-stone-500">DATE:</span> <span id="pv-date">2026-11-17</span></div>
+                                <div class="flex justify-end"><span class="w-28 text-stone-500">PR TYPE:</span> <span id="pv-pr-for" class="uppercase">LOCAL</span></div>
+                                <div class="flex justify-end"><span class="w-28 text-stone-500">REMARKS:</span> <span id="pv-remarks" class="uppercase">STOCK REPLENISHMENT</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Table -->
+                        <table class="w-full text-left border-collapse text-[10px] mb-4">
+                            <thead>
+                                <tr class="border-b border-black font-black uppercase bg-stone-100">
+                                    <th class="p-1.5 border border-black w-8 text-center">#</th>
+                                    <th class="p-1.5 border border-black">Item Description & Specifications</th>
+                                    <th class="p-1.5 border border-black w-16 text-center">SOH</th>
+                                    <th class="p-1.5 border border-black w-16 text-center">Qty</th>
+                                    <th class="p-1.5 border border-black w-16 text-center">Unit</th>
+                                    <th class="p-1.5 border border-black w-24 text-right">Unit Price</th>
+                                    <th class="p-1.5 border border-black w-24 text-right">Total</th>
+                                    <th class="p-1.5 border border-black w-28">Remarks / Sign</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pv-items-tbody">
+                                <!-- Rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Signatories (3 Rows x 2 Columns Grid) -->
+                    <div class="text-[9px] font-bold pt-4 border-t border-black shrink-0">
+                        <div class="grid grid-cols-2 gap-x-8 gap-y-2 mb-2">
+                            <div class="flex flex-col items-start">
+                                <div class="w-[85%] flex flex-col items-start">
+                                    <div class="mb-0.5 text-left w-full">PREPARED BY:</div>
+                                    <div id="pv-sig-prepared" class="border-b border-black w-full mb-0.5 text-center uppercase text-[10px] min-h-[16px] font-bold">CHEF MARCO</div>
+                                    <div class="text-[8px] text-center w-full text-stone-600">REQUESTOR</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end">
+                                <div class="w-[85%] flex flex-col items-start">
+                                    <div class="mb-0.5 text-left w-full">RECEIVED BY:</div>
+                                    <div class="border-b border-black w-full mb-0.5 text-center uppercase text-[10px] min-h-[16px] font-bold">JULIUS CORNELIA</div>
+                                    <div class="text-[8px] text-center w-full text-stone-600">PURCHASING SUPERVISOR</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-start">
+                                <div class="w-[85%] flex flex-col items-start">
+                                    <div class="mb-0.5 text-left w-full">NOTED BY:</div>
+                                    <div id="pv-sig-noted" class="border-b border-black w-full mb-0.5 text-center uppercase text-[10px] min-h-[16px] font-bold">DEPARTMENT HEAD</div>
+                                    <div class="text-[8px] text-center w-full text-stone-600">DEPARTMENT HEAD</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end">
+                                <div class="w-[85%] flex flex-col items-start">
+                                    <div class="mb-0.5 text-left w-full" id="pv-sig-col4-label">CHECKED BY:</div>
+                                    <div id="pv-sig-col4-val" class="border-b border-black w-full mb-0.5 text-center uppercase text-[10px] min-h-[16px] font-bold">HANNAH JOANNA ROMERO</div>
+                                    <div id="pv-sig-col4-sub" class="text-[8px] text-center w-full text-stone-600">FINANCE SUPERVISOR</div>
+                                </div>
+                            </div>
+                            <!-- Row 3 -->
+                            <div id="pv-row3-container" class="contents">
+                                <div class="flex flex-col items-start" id="pv-row3-left">
+                                    <div class="w-[85%] flex flex-col items-start">
+                                        <div class="mb-0.5 text-left w-full">CHECKED BY:</div>
+                                        <div class="border-b border-black w-full mb-0.5 text-center uppercase text-[10px] min-h-[16px] font-bold">HANNAH JOANNA ROMERO</div>
+                                        <div class="text-[8px] text-center w-full text-stone-600">FINANCE SUPERVISOR</div>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-end" id="pv-row3-right">
+                                    <div class="w-[85%] flex flex-col items-start">
+                                        <div class="mb-0.5 text-left w-full">APPROVED BY:</div>
+                                        <div class="border-b border-black w-full mb-0.5 text-center uppercase text-[10px] min-h-[16px] font-bold">ANGELO LIZARES</div>
+                                        <div class="text-[8px] text-center w-full text-stone-600">RESIDENT MANAGER</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT DEMO LOGIC -->
+    <script>
+        // --- IN-MEMORY DEMO STATE ---
+        let currentDept = 'Purchasing';
+        let currentTab = 'dashboard';
+        let isLightestMode = true; // Optimized for Lenovo M8 HD by default
+
+        let state = {
+            inventory: [
+                { id: 'WH-001', name: 'PRIME BEEF RIBEYE (1KG)', category: 'Food', stock: 45, minStock: 10, unit: 'KG', pricePrice: 850, expiryDate: '2026-12-15' },
+                { id: 'WH-002', name: 'FRESH EGGS (TRAY)', category: 'Food', stock: 120, minStock: 30, unit: 'TRAY', pricePrice: 220, expiryDate: '2026-11-28' },
+                { id: 'WH-003', name: 'JASMINE RICE (50KG SACK)', category: 'Food', stock: 25, minStock: 5, unit: 'BAGS', pricePrice: 2400, expiryDate: '2027-05-10' },
+                { id: 'WH-004', name: 'SAN MIGUEL PALE PILSEN (CASE)', category: 'Beverages', stock: 80, minStock: 20, unit: 'CASE', pricePrice: 950, expiryDate: '2027-02-14' },
+                { id: 'WH-005', name: 'BLEACH SOLUTION (1 GAL)', category: 'Non-Food', stock: 60, minStock: 15, unit: 'GALLONS', pricePrice: 350, expiryDate: '2028-01-01' },
+                { id: 'WH-006', name: 'A4 BOND PAPER (REAM)', category: 'Office Supplies', stock: 110, minStock: 25, unit: 'REAM', pricePrice: 210, expiryDate: '2029-12-31' }
+            ],
+            requisitions: [
+                {
+                    id: 'SGHC-MK-11-0001',
+                    department: 'Main Kitchen',
+                    requester: 'CHEF MARCO',
+                    date: '2026-11-12',
+                    status: 'For signing',
+                    remarks: 'Stock Replenishment',
+                    prFor: 'Local',
+                    items: [
+                        { name: 'PRIME BEEF RIBEYE (1KG)', quantity: 15, unit: 'KG', estimatedCost: 12750, soh: 45, source: 'Warehouse' },
+                        { name: 'FRESH EGGS (TRAY)', quantity: 20, unit: 'TRAY', estimatedCost: 4400, soh: 120, source: 'Warehouse' }
+                    ]
+                },
+                {
+                    id: 'SGHC-CAF-WH-11-0002',
+                    department: 'F&B Service',
+                    requester: 'SARAH JENKINS',
+                    date: '2026-11-15',
+                    status: 'In Progress',
+                    remarks: 'Urgent',
+                    prFor: 'Manila',
+                    items: [
+                        { name: 'JASMINE RICE (50KG SACK)', quantity: 5, unit: 'BAGS', estimatedCost: 12000, soh: 25, source: 'Warehouse' },
+                        { name: 'SAN MIGUEL PALE PILSEN (CASE)', quantity: 10, unit: 'CASE', estimatedCost: 9500, soh: 80, source: 'Warehouse' }
+                    ]
+                }
+            ],
+            clearedMasterItems: new Set()
+        };
+
+        // --- AUTH & LOGIN ---
+        function handleLogin() {
+            const select = document.getElementById('login-dept-select');
+            currentDept = select.value;
+            document.getElementById('sidebar-user-role').innerText = currentDept;
+            document.getElementById('header-dept-badge').innerText = currentDept;
+            document.getElementById('login-gate').classList.add('hidden');
+            document.getElementById('app-wrapper').classList.remove('hidden');
+            switchTab('dashboard');
+        }
+
+        // --- NAVIGATION & TABS ---
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-maroon-900', 'text-white'));
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if (activeBtn) activeBtn.classList.add('bg-maroon-900', 'text-white');
+
+            const titleMap = {
+                'dashboard': ['Dashboard Overview', 'Resort-wide inventory intelligence & FEFO shelf-life monitoring.'],
+                'requisitions': ['Purchase Request Tracking', 'Monitor, approve, and manage resort purchase requests and item fulfillment.'],
+                'new-request': ['New Material Requisition', 'Submit a purchase request or warehouse withdrawal with smart autocomplete.'],
+                'inventory': ['Department & Warehouse Inventory', 'Day-by-day stock ledger, opening stocks, and FEFO batch tracking.'],
+                'print-studio': ['PR Print Studio', 'Preview and print standardized resort A4 vouchers with 3x2 signatories.'],
+                'settings': ['System Settings', 'Configure departments, offline backup, and Lenovo Tab M8 performance mode.']
+            };
+
+            const [title, subtitle] = titleMap[tabId] || ['System', ''];
+            document.getElementById('header-title').innerText = title;
+            document.getElementById('header-subtitle').innerText = subtitle;
+
+            renderTabContent(tabId);
+        }
+
+        function renderTabContent(tabId) {
+            const container = document.getElementById('content-container');
+            if (tabId === 'dashboard') {
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                                <p class="text-[10px] font-black uppercase text-stone-400">Total Requisitions</p>
+                                <h3 class="text-2xl font-black text-stone-900 mt-1">${state.requisitions.length}</h3>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                                <p class="text-[10px] font-black uppercase text-stone-400">Warehouse Items</p>
+                                <h3 class="text-2xl font-black text-amber-700 mt-1">${state.inventory.length} SKUs</h3>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                                <p class="text-[10px] font-black uppercase text-stone-400">Active Department</p>
+                                <h3 class="text-xl font-black text-stone-900 mt-1 uppercase">${currentDept}</h3>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                                <p class="text-[10px] font-black uppercase text-stone-400">Lenovo Tab M8 Profile</p>
+                                <h3 class="text-xl font-black text-emerald-600 mt-1">60FPS Active</h3>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-xs">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold text-sm uppercase">FEFO Early Warning Radar (Shelf-Life ≤ 90 Days)</h3>
+                                <span class="text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full">2 Batches Monitored</span>
+                            </div>
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="border-b border-stone-200 text-[10px] font-black uppercase text-stone-400">
+                                        <th class="py-2 px-3">Batch ID</th>
+                                        <th class="py-2 px-3">Item Description</th>
+                                        <th class="py-2 px-3">Category</th>
+                                        <th class="py-2 px-3 text-right">Stock Qty</th>
+                                        <th class="py-2 px-3">Expiry Date</th>
+                                        <th class="py-2 px-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-stone-100 font-medium">
+                                    <tr>
+                                        <td class="py-3 px-3 font-mono font-bold">WH-002-LOT</td>
+                                        <td class="py-3 px-3 font-bold">FRESH EGGS (TRAY)</td>
+                                        <td class="py-3 px-3">Food</td>
+                                        <td class="py-3 px-3 text-right">120 Tray</td>
+                                        <td class="py-3 px-3 text-amber-600 font-bold">2026-11-28</td>
+                                        <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-black uppercase">Warning (11 Days)</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-3 font-mono font-bold">WH-001-LOT</td>
+                                        <td class="py-3 px-3 font-bold">PRIME BEEF RIBEYE (1KG)</td>
+                                        <td class="py-3 px-3">Food</td>
+                                        <td class="py-3 px-3 text-right">45 KG</td>
+                                        <td class="py-3 px-3 text-emerald-600 font-bold">2026-12-15</td>
+                                        <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black uppercase">Normal</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (tabId === 'requisitions') {
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-bold text-sm uppercase">Active Requisitions (${state.requisitions.length})</h3>
+                            <button onclick="switchTab('new-request')" class="px-4 py-2 bg-[#4a0404] text-[#d4af37] text-xs font-black uppercase rounded-xl">Create New PR</button>
+                        </div>
+                        <div class="space-y-3" id="req-list-container">
+                            ${state.requisitions.map(req => `
+                                <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-mono text-xs font-bold bg-stone-100 px-2 py-0.5 rounded">${req.id}</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-amber-100 text-amber-800">${req.status}</span>
+                                            <span class="text-xs font-bold text-stone-500">• ${req.department}</span>
+                                        </div>
+                                        <p class="text-xs font-bold text-stone-800">${req.items.length} item(s) requested by ${req.requester} (${req.prFor} PR)</p>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="openPrintStudio('${req.id}')" class="px-3 py-1.5 bg-stone-900 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                                            🖨️ Print Voucher
+                                        </button>
+                                        <button onclick="updateStatus('${req.id}', 'Completed')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-xl text-xs font-bold cursor-pointer">
+                                            Mark Completed
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (tabId === 'new-request') {
+                container.innerHTML = `
+                    <div class="bg-white p-8 rounded-3xl border border-stone-200 shadow-xs max-w-2xl mx-auto space-y-5">
+                        <h3 class="text-lg font-black uppercase">Create Material Requisition Form</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Department</label>
+                                <input type="text" id="new-req-dept" value="${currentDept}" class="w-full bg-stone-50 border border-stone-200 px-3 py-2.5 rounded-xl text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Requestor Name</label>
+                                <input type="text" id="new-req-requester" placeholder="e.g. CHEF MARCO" class="w-full bg-stone-50 border border-stone-200 px-3 py-2.5 rounded-xl text-xs font-bold">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Remarks</label>
+                                <select id="new-req-remarks" class="w-full bg-stone-50 border border-stone-200 px-3 py-2.5 rounded-xl text-xs font-bold">
+                                    <option value="Stock Replenishment">Stock Replenishment</option>
+                                    <option value="Urgent">Urgent</option>
+                                    <option value="Event Stock">Event Stock</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-stone-500 mb-1">PR Type</label>
+                                <select id="new-req-prfor" class="w-full bg-stone-50 border border-stone-200 px-3 py-2.5 rounded-xl text-xs font-bold">
+                                    <option value="Local">Local</option>
+                                    <option value="Manila">Manila (Corporate)</option>
+                                    <option value="Warehouse">Warehouse Withdrawal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-bold uppercase text-stone-500">Selected Items</label>
+                                <button onclick="openMasterListModal()" class="px-3 py-1 bg-amber-500 text-stone-950 font-black text-[10px] uppercase rounded-lg cursor-pointer">
+                                    📂 Open Master List Spreadsheet
+                                </button>
+                            </div>
+                            <div id="new-req-items-preview" class="p-3 bg-stone-50 border border-stone-200 rounded-xl text-xs text-stone-500 italic">
+                                No items added yet. Click "Open Master List Spreadsheet" to pick items.
+                            </div>
+                        </div>
+                        <button onclick="submitNewRequisition()" class="w-full py-3.5 bg-[#4a0404] text-[#d4af37] font-black text-xs uppercase tracking-widest rounded-xl shadow-md cursor-pointer">
+                            Submit Purchase Requisition
+                        </button>
+                    </div>
+                `;
+            } else if (tabId === 'inventory') {
+                container.innerHTML = `
+                    <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-xs space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-bold text-sm uppercase">Central Warehouse Inventory SOH</h3>
+                            <span class="text-xs font-bold text-stone-500">${state.inventory.length} Total SKUs</span>
+                        </div>
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="border-b border-stone-200 text-[10px] font-black uppercase text-stone-400">
+                                    <th class="py-2.5 px-3">Item ID</th>
+                                    <th class="py-2.5 px-3">Item Name & Specifications</th>
+                                    <th class="py-2.5 px-3">Category</th>
+                                    <th class="py-2.5 px-3 text-right">Available SOH</th>
+                                    <th class="py-2.5 px-3 text-right">Est. Unit Price</th>
+                                    <th class="py-2.5 px-3">Expiry Date</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-stone-100 font-medium">
+                                ${state.inventory.map(item => `
+                                    <tr>
+                                        <td class="py-3 px-3 font-mono font-bold">${item.id}</td>
+                                        <td class="py-3 px-3 font-bold">${item.name}</td>
+                                        <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-stone-100 text-[9px] font-black uppercase">${item.category}</span></td>
+                                        <td class="py-3 px-3 text-right font-bold text-emerald-700">${item.stock} ${item.unit}</td>
+                                        <td class="py-3 px-3 text-right">₱${item.pricePrice.toFixed(2)}</td>
+                                        <td class="py-3 px-3 text-stone-600">${item.expiryDate}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (tabId === 'print-studio') {
+                container.innerHTML = `
+                    <div class="bg-white p-8 rounded-3xl border border-stone-200 shadow-xs max-w-xl mx-auto text-center space-y-5">
+                        <h3 class="text-lg font-black uppercase">PR Print Studio</h3>
+                        <p class="text-xs text-stone-500">Select a purchase requisition to generate its official A4 printable voucher complete with 3 rows × 2 columns signatories including Ma. Bernadette Alfaras for Manila requisitions.</p>
+                        <select id="select-print-pr" class="w-full bg-stone-50 border border-stone-200 px-4 py-3 rounded-xl text-xs font-bold">
+                            ${state.requisitions.map(r => `<option value="${r.id}">${r.id} - ${r.department} (${r.requester})</option>`).join('')}
+                        </select>
+                        <button onclick="openPrintStudioFromDropdown()" class="w-full py-4 bg-amber-500 text-stone-950 font-black text-xs uppercase tracking-widest rounded-xl shadow-md cursor-pointer">
+                            📂 Open Printable Voucher Studio
+                        </button>
+                    </div>
+                `;
+            } else if (tabId === 'settings') {
+                container.innerHTML = `
+                    <div class="bg-white p-8 rounded-3xl border border-stone-200 shadow-xs max-w-xl mx-auto space-y-6">
+                        <h3 class="text-lg font-black uppercase">System Settings</h3>
+                        <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-black uppercase">Lenovo Tab M8 HD Lightest Mode</h4>
+                                <p class="text-[10px] text-stone-500 mt-0.5">Optimized for TB-8505F with zero GPU blur and chunked rendering.</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">Active (60FPS)</span>
+                        </div>
+                        <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 space-y-2">
+                            <h4 class="text-xs font-black uppercase">Active Signatories Configuration</h4>
+                            <p class="text-[10px] text-stone-500">Prepared By: Requestor<br>Noted By: Department Head<br>Received By: Purchasing Supervisor<br>Reviewed By: Ma. Bernadette Alfaras (Corporate Purchasing Manager for Manila PRs)<br>Checked By: Hannah Joanna Romero (Finance Supervisor)<br>Approved By: Angelo Lizares (Resident Manager)</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // --- MASTER LIST SPREADSHEET MODAL ---
+        let selectedMasterItemsTemp = [];
+
+        function openMasterListModal() {
+            document.getElementById('master-list-modal').classList.remove('hidden');
+            document.getElementById('master-list-modal').classList.add('flex');
+            renderMasterListTable();
+        }
+
+        function closeMasterListModal() {
+            document.getElementById('master-list-modal').classList.add('hidden');
+            document.getElementById('master-list-modal').classList.remove('flex');
+        }
+
+        function renderMasterListTable() {
+            const query = (document.getElementById('master-search')?.value || '').toLowerCase();
+            const catFilter = document.getElementById('master-cat-filter')?.value || 'All';
+            const tbody = document.getElementById('master-list-tbody');
+
+            const filtered = state.inventory.filter(item => {
+                if (state.clearedMasterItems.has(item.name)) return false;
+                if (catFilter !== 'All' && item.category !== catFilter) return false;
+                if (query && !item.name.toLowerCase().includes(query) && !item.id.toLowerCase().includes(query)) return false;
+                return true;
+            });
+
+            tbody.innerHTML = filtered.map((item, idx) => `
+                <tr class="hover:bg-stone-50 transition-colors">
+                    <td class="p-3 text-center"><input type="checkbox" class="master-item-chk" value="${item.id}" onchange="updateMasterSelectedCount()"></td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-stone-100 text-[9px] font-black uppercase">${item.category}</span></td>
+                    <td class="p-3 font-bold text-stone-900">${item.name}</td>
+                    <td class="p-3 text-center">${item.unit}</td>
+                    <td class="p-3 text-center font-mono">1x</td>
+                    <td class="p-3 text-right font-mono">${item.stock * 2}</td>
+                    <td class="p-3 text-right font-mono">₱${item.pricePrice.toFixed(2)}</td>
+                    <td class="p-3 text-center font-bold text-emerald-700">${item.stock}</td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleSelectAllMaster(masterChk) {
+            document.querySelectorAll('.master-item-chk').forEach(chk => chk.checked = masterChk.checked);
+            updateMasterSelectedCount();
+        }
+
+        function updateMasterSelectedCount() {
+            const count = document.querySelectorAll('.master-item-chk:checked').length;
+            document.getElementById('master-selected-count').innerText = `${count} items selected`;
+        }
+
+        function clearMasterList() {
+            state.inventory.forEach(i => state.clearedMasterItems.add(i.name));
+            renderMasterListTable();
+        }
+
+        let tempNewRequestItems = [];
+
+        function addSelectedMasterToRequest() {
+            const checked = document.querySelectorAll('.master-item-chk:checked');
+            tempNewRequestItems = [];
+            checked.forEach(chk => {
+                const item = state.inventory.find(i => i.id === chk.value);
+                if (item) {
+                    tempNewRequestItems.push({
+                        name: item.name,
+                        quantity: 1,
+                        unit: item.unit,
+                        estimatedCost: item.pricePrice,
+                        soh: item.stock,
+                        source: 'Warehouse'
+                    });
+                }
+            });
+
+            closeMasterListModal();
+            const preview = document.getElementById('new-req-items-preview');
+            if (preview) {
+                preview.innerHTML = tempNewRequestItems.map(it => `
+                    <div class="flex justify-between items-center py-1 border-b border-stone-200 text-xs font-bold">
+                        <span>${it.name} (${it.unit})</span>
+                        <span class="text-amber-700">1x • ₱${it.estimatedCost}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function submitNewRequisition() {
+            const requester = document.getElementById('new-req-requester').value.trim() || 'STAFF';
+            const remarks = document.getElementById('new-req-remarks').value;
+            const prFor = document.getElementById('new-req-prfor').value;
+
+            if (tempNewRequestItems.length === 0) {
+                alert('Please select at least one item from the Master List spreadsheet.');
+                return;
+            }
+
+            const newReq = {
+                id: 'SGHC-' + currentDept.substring(0, 3).toUpperCase() + '-' + Math.floor(1000 + Math.random() * 9000),
+                department: currentDept,
+                requester: requester.toUpperCase(),
+                date: new Date().toISOString().split('T')[0],
+                status: 'For signing',
+                remarks: remarks,
+                prFor: prFor,
+                items: tempNewRequestItems
+            };
+
+            state.requisitions.unshift(newReq);
+            tempNewRequestItems = [];
+            alert('Purchase Requisition ' + newReq.id + ' submitted successfully!');
+            switchTab('requisitions');
+        }
+
+        function updateStatus(reqId, newStatus) {
+            const req = state.requisitions.find(r => r.id === reqId);
+            if (req) {
+                req.status = newStatus;
+                switchTab('requisitions');
+            }
+        }
+
+        // --- PRINT STUDIO MODAL ---
+        function openPrintStudio(reqId) {
+            const req = state.requisitions.find(r => r.id === reqId);
+            if (!req) return;
+
+            document.getElementById('print-doc-id-badge').innerText = req.id;
+            document.getElementById('pv-pr-id').innerText = req.id;
+            document.getElementById('pv-dept').innerText = req.department.toUpperCase();
+            document.getElementById('pv-requester').innerText = req.requester;
+            document.getElementById('pv-date').innerText = req.date;
+            document.getElementById('pv-pr-for').innerText = req.prFor;
+            document.getElementById('pv-remarks').innerText = req.remarks;
+            document.getElementById('pv-sig-prepared').innerText = req.requester;
+            document.getElementById('pv-sig-noted').innerText = req.department.toUpperCase() + ' HEAD';
+
+            const isManila = (req.prFor || '').toLowerCase() === 'manila';
+            const isPurchasingDept = (req.department || '').toLowerCase().includes('purchasing');
+            const isManilaPurchasing = isManila && isPurchasingDept;
+
+            if (isManilaPurchasing) {
+                document.getElementById('pv-sig-col4-label').innerText = 'REVIEWED BY:';
+                document.getElementById('pv-sig-col4-val').innerText = 'MA. BERNADETTE ALFARAS';
+                document.getElementById('pv-sig-col4-sub').innerText = 'CORPORATE PURCHASING MANAGER';
+                document.getElementById('pv-row3-container').innerHTML = `
+                    <div class="flex flex-col items-start">
+                        <div class="w-[85%] flex flex-col items-start">
+                            <div class="mb-0.5 text-left w-full">CHECKED BY:</div>
+                            <div class="border-b border-black w-full mb-0.5 text-center uppercase text-[10px] min-h-[16px] font-bold">HANNAH JOANNA ROMERO</div>
+                            <div class="text-[8px] text-center w-full text-stone-600">FINANCE SUPERVISOR</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <div class="w-[85%] flex flex-col items-start">
+                            <div class="mb-0.5 text-left w-full">APPROVED BY:</div>
+                            <div class="border-b border-black w-full mb-0.5 text-center uppercase text-[10px] min-h-[16px] font-bold">ANGELO LIZARES</div>
+                            <div class="text-[8px] text-center w-full text-stone-600">RESIDENT MANAGER</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('pv-sig-col4-label').innerText = 'CHECKED BY:';
+                document.getElementById('pv-sig-col4-val').innerText = 'HANNAH JOANNA ROMERO';
+                document.getElementById('pv-sig-col4-sub').innerText = 'FINANCE SUPERVISOR';
+                document.getElementById('pv-row3-container').innerHTML = `
+                    <div class="col-span-2 flex justify-center">
+                        <div class="w-[42%] flex flex-col items-start">
+                            <div class="mb-0.5 text-left w-full">APPROVED BY:</div>
+                            <div class="border-b border-black w-full mb-0.5 text-center uppercase text-[10px] min-h-[16px] font-bold">ANGELO LIZARES</div>
+                            <div class="text-[8px] text-center w-full text-stone-600">RESIDENT MANAGER</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const tbody = document.getElementById('pv-items-tbody');
+            let grandTotal = 0;
+            tbody.innerHTML = req.items.map((it, idx) => {
+                const total = (it.quantity || 1) * (it.estimatedCost || 0);
+                grandTotal += total;
+                return `
+                    <tr class="border-b border-black">
+                        <td class="p-1 border border-black text-center font-mono">${idx + 1}</td>
+                        <td class="p-1 border border-black font-bold uppercase">${it.name}</td>
+                        <td class="p-1 border border-black text-center font-mono">${it.soH || 10}</td>
+                        <td class="p-1 border border-black text-center font-mono">${it.quantity}</td>
+                        <td class="p-1 border border-black text-center">${it.unit}</td>
+                        <td class="p-1 border border-black text-right font-mono">${it.estimatedCost ? it.estimatedCost.toFixed(2) : '0.00'}</td>
+                        <td class="p-1 border border-black text-right font-mono">${total.toFixed(2)}</td>
+                        <td class="p-1 border border-black"></td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('print-studio-modal').classList.remove('hidden');
+            document.getElementById('print-studio-modal').classList.add('flex');
+        }
+
+        function openPrintStudioFromDropdown() {
+            const select = document.getElementById('select-print-pr');
+            if (select) openPrintStudio(select.value);
+        }
+
+        function closePrintStudioModal() {
+            document.getElementById('print-studio-modal').classList.add('hidden');
+            document.getElementById('print-studio-modal').classList.remove('flex');
+        }
+
+        function toggleLightestMode() {
+            isLightestMode = !isLightestMode;
+            const pill = document.getElementById('lightest-mode-pill');
+            if (isLightestMode) {
+                pill.className = 'px-3 py-1.5 rounded-full bg-amber-400 text-stone-950 font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ring-2 ring-amber-400/40';
+                pill.innerText = '⚡ Lightest Mode Active (Lenovo M8 60FPS)';
+            } else {
+                pill.className = 'px-3 py-1.5 rounded-full bg-stone-200 text-stone-800 font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer';
+                pill.innerText = 'Standard Performance Mode';
+            }
+        }
+    </script>
+</body>
+</html>

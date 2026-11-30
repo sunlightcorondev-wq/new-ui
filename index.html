@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        // Guard to prevent Vite from raising WebSocket connection errors in console when HMR is disabled
+        (function() {
+            const OriginalWebSocket = window.WebSocket;
+            if (OriginalWebSocket) {
+                class MockViteWebSocket {
+                    static get CONNECTING() { return 0; }
+                    static get OPEN() { return 1; }
+                    static get CLOSING() { return 2; }
+                    static get CLOSED() { return 3; }
+                    get CONNECTING() { return 0; }
+                    get OPEN() { return 1; }
+                    get CLOSING() { return 2; }
+                    get CLOSED() { return 3; }
+
+                    constructor(url, protocols) {
+                        this.url = url;
+                        this.protocols = protocols;
+                        this.readyState = 0; // CONNECTING
+                        this.listeners = {};
+                        
+                        // transition to OPEN state to prevent "WebSocket closed without opened" warnings
+                        setTimeout(() => {
+                            if (this.readyState === 0) {
+                                this.readyState = 1; // OPEN
+                                this.dispatchEvent('open', { type: 'open', target: this });
+                            }
+                        }, 5);
+                    }
+                    
+                    addEventListener(type, listener) {
+                        if (!this.listeners[type]) {
+                            this.listeners[type] = [];
+                        }
+                        this.listeners[type].push(listener);
+                    }
+                    
+                    removeEventListener(type, listener) {
+                        if (!this.listeners[type]) return;
+                        this.listeners[type] = this.listeners[type].filter(l => l !== listener);
+                    }
+                    
+                    dispatchEvent(type, eventData) {
+                        const list = this.listeners[type] || [];
+                        const propHandler = this['on' + type];
+                        if (propHandler) {
+                            try { propHandler.call(this, eventData); } catch (e) {}
+                        }
+                        for (const listener of list) {
+                            try { listener.call(this, eventData); } catch (e) {}
+                        }
+                    }
+                    
+                    send(data) {
+                        // Safe no-op
+                    }
+                    
+                    close() {
+                        if (this.readyState === 0 || this.readyState === 1) {
+                            this.readyState = 3; // CLOSED
+                            this.dispatchEvent('close', { wasClean: true, code: 1000, reason: 'Mock closed', target: this });
+                        }
+                    }
+                }
+
+                // Protect WebSocket construction from throwing errors
+                window.WebSocket = function(url, protocols) {
+                    const urlStr = String(url);
+                    const isViteWS = urlStr.includes('/vite') || 
+                                     urlStr.includes('vite-hmr') || 
+                                     (protocols === 'vite-hmr') || 
+                                     (Array.isArray(protocols) && protocols.includes('vite-hmr')) ||
+                                     urlStr.startsWith('ws://localhost') ||
+                                     urlStr.startsWith('ws://127.0.0.1');
+                                     
+                    if (isViteWS) {
+                        return new MockViteWebSocket(url, protocols);
+                    }
+                    try {
+                        return new OriginalWebSocket(url, protocols);
+                    } catch (e) {
+                        console.warn('Fallback MockWebSocket due to error:', e);
+                        return new MockViteWebSocket(url, protocols);
+                    }
+                };
+                window.WebSocket.prototype = OriginalWebSocket.prototype;
+                // Copy static properties
+                for (const prop of Object.getOwnPropertyNames(OriginalWebSocket)) {
+                    if (!window.WebSocket.hasOwnProperty(prop)) {
+                        try {
+                            Object.defineProperty(window.WebSocket, prop, Object.getOwnPropertyDescriptor(OriginalWebSocket, prop) || {});
+                        } catch (e) {}
+                    }
+                }
+            }
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunlight Hotel Requisitions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        maroon: {
+                            50: '#fdf2f2',
+                            100: '#fbe5e5',
+                            200: '#f6cccc',
+                            300: '#f0a6a6',
+                            400: '#e67373',
+                            500: '#d94444',
+                            600: '#c22929',
+                            700: '#a31d1d',
+                            800: '#871a1a',
+                            900: '#711a1a',
+                            950: '#4a0404', // Primary
+                        },
+                        gold: {
+                            50: '#fdf9ed',
+                            100: '#fbf0d1',
+                            200: '#f6e0a4',
+                            300: '#efc96d',
+                            400: '#e8b03e',
+                            500: '#d4af37', // Accent
+                            600: '#c58b21',
+                            700: '#a4681e',
+                            800: '#85511e',
+                            900: '#6d421d',
+                            950: '#3f220e',
+                        },
+                        'maroon-bg': '#4a0404', // Deep Burgundy
+                        'maroon-accent-bg': '#2d0202', // Darker Oxblood
+                        'gold-text': '#d4af37', // Burnished Gold
+                        'maroon-text': '#6b0a0a', // Rich Maroon
+                        'gold-bg': '#c5a028', // Deeper Gold for backgrounds
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Great+Vibes&display=swap" rel="stylesheet">
+    <script>
+        // Fix for libraries trying to overwrite window.fetch
+        (function() {
+            const originalFetch = window.fetch;
+            if (originalFetch) {
+                try {
+                    Object.defineProperty(window, 'fetch', {
+                        configurable: true,
+                        enumerable: true,
+                        get: function() {
+                            return originalFetch;
+                        },
+                        set: function() {
+                            console.warn('Something tried to overwrite window.fetch. Ignoring.');
+                        }
+                    });
+                } catch (e) {
+                    console.error('Failed to protect window.fetch:', e);
+                }
+            }
+        })();
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: transparent;
+            color: #1c1917; /* stone-900 */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .maroon-bg { background-color: #4a0404; }
+        .maroon-text { color: #4a0404; }
+        .maroon-border { border-color: #4a0404; }
+        
+        /* Metallic Gold palette - Refined for premium feel and contrast */
+        .gold-bg { background-color: #d4af37; }
+        .gold-text { color: #d4af37; }
+        .yellow-bg { background-color: #d4af37; } 
+        .yellow-text { color: #d4af37; }
+        
+        .maroon-accent-bg { background-color: #2d0202; } 
+        .dark-gray-bg { background-color: #1c1917; } /* stone-900 */
+
+        /* Dark Mode Overrides */
+        .dark body {
+            background-color: transparent;
+            color: #e7e5e4; /* stone-200 */
+        }
+        
+        .dark .bg-white {
+            background-color: #27272a; /* zinc-800 */
+        }
+        
+        .dark .bg-stone-50 {
+            background-color: #18181b; /* zinc-900 */
+        }
+        
+        .dark .border-stone-200, 
+        .dark .border-stone-100 {
+            border-color: #27272a; /* zinc-800 */
+        }
+        
+        .dark .text-stone-800,
+        .dark .text-stone-900 {
+            color: #fafafa; /* zinc-50 */
+        }
+        
+        .dark .text-stone-500,
+        .dark .text-stone-400 {
+            color: #71717a; /* zinc-500 */
+        }
+
+        .dark .bg-stone-100 {
+            background-color: #27272a; /* zinc-800 */
+        }
+
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3f3f46; /* zinc-700 */
+        }
+        
+        /* Sunlight Logo Refined Typography */
+        .logo-sunlight {
+            font-family: 'Vivaldi', 'Great Vibes', cursive;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+        .logo-hotel {
+            letter-spacing: 0.4em;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Custom scrollbar for light theme */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e7e5e4; /* stone-200 */
+            border-radius: 10px;
+        }
+
+        /* Smooth transition for active state */
+        .transition-all {
+            transition-property: all;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+
+        /* Glass Morphism Effect */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ========================================================= */
+        /* LIGHTEST MODE (Ultra-Performance for Lenovo Tab M8 HD TB-8505F) */
+        /* ========================================================= */
+        html.lightest-mode,
+        body.lightest-mode {
+            background-image: none !important;
+            background-color: #f5f5f4 !important; /* solid stone-100 */
+        }
+        html.dark.lightest-mode,
+        body.dark.lightest-mode {
+            background-image: none !important;
+            background-color: #0c0a09 !important; /* solid stone-950 */
+        }
+
+        /* 1. Completely bypass GPU backdrop-filter and CSS blur filters */
+        .lightest-mode *,
+        .lightest-mode *::before,
+        .lightest-mode *::after {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            filter: none !important;
+            text-shadow: none !important;
+        }
+
+        /* 2. Flatten heavy shadows to reduce GPU rasterization fillrate */
+        .lightest-mode .shadow-2xl,
+        .lightest-mode .shadow-xl,
+        .lightest-mode .shadow-lg,
+        .lightest-mode .shadow-md,
+        .lightest-mode .shadow-sm,
+        .lightest-mode .shadow-xs,
+        .lightest-mode [class*="shadow-"] {
+            box-shadow: none !important;
+        }
+
+        /* 3. Disable continuous animations, transitions, and pulse effects */
+        .lightest-mode *,
+        .lightest-mode *::before,
+        .lightest-mode *::after {
+            animation-duration: 0.001s !important;
+            animation-delay: 0s !important;
+            transition-duration: 0.001s !important;
+            transition-delay: 0s !important;
+        }
+
+        /* 4. Convert translucent glass layers to 100% solid, opaque surfaces */
+        .lightest-mode .glass-effect,
+        .lightest-mode [class*="backdrop-blur"] {
+            background-color: #ffffff !important;
+            border-color: #e5e7eb !important;
+        }
+        .dark.lightest-mode .glass-effect,
+        .dark.lightest-mode [class*="backdrop-blur"] {
+            background-color: #18181b !important;
+            border-color: #27272a !important;
+        }
+
+        /* 5. Solidify card backgrounds to avoid alpha compositing */
+        .lightest-mode .bg-white\/80,
+        .lightest-mode .bg-white\/70,
+        .lightest-mode .bg-white\/60,
+        .lightest-mode .bg-white\/50,
+        .lightest-mode .bg-white\/90,
+        .lightest-mode .bg-white\/40 {
+            background-color: #ffffff !important;
+        }
+
+        .dark.lightest-mode .bg-stone-900\/80,
+        .dark.lightest-mode .bg-stone-900\/70,
+        .dark.lightest-mode .bg-stone-900\/60,
+        .dark.lightest-mode .bg-stone-900\/90,
+        .dark.lightest-mode .bg-stone-950\/80,
+        .dark.lightest-mode .bg-stone-950\/70,
+        .dark.lightest-mode .bg-stone-950\/90,
+        .dark.lightest-mode .bg-stone-950\/50,
+        .dark.lightest-mode .bg-stone-900\/50 {
+            background-color: #18181b !important;
+        }
+
+        /* 6. Clean flat modal backdrops without blur */
+        .lightest-mode .fixed.inset-0.bg-black\/60,
+        .lightest-mode .fixed.inset-0.bg-black\/70,
+        .lightest-mode .fixed.inset-0.bg-black\/40 {
+            background-color: rgba(0, 0, 0, 0.75) !important;
+        }
+
+        /* 7. Hardware compositing and touch scrolling for Lenovo Tab M8 HD (1280x800) */
+        .lightest-mode {
+            -webkit-overflow-scrolling: touch;
+            touch-action: manipulation;
+        }
+        .lightest-mode table {
+            transform: translateZ(0);
+        }
+
+        /* Splash animation */
+        @keyframes flourish {
+            0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-flourish {
+            animation: flourish 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Protect Printable Voucher from Dark Mode Overrides */
+        #printable-area,
+        .dark #printable-area,
+        #printable-area *,
+        .dark #printable-area * {
+            box-sizing: border-box;
+        }
+        .dark #printable-area,
+        .dark #printable-area .bg-white,
+        .dark .voucher-sheet {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+        }
+        .dark #printable-area table {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+        }
+        .dark #printable-area th,
+        .dark #printable-area td {
+            color: #000000 !important;
+            background-color: transparent !important;
+        }
+        .dark #printable-area th.border-black,
+        .dark #printable-area td.border-black {
+            border-color: #000000 !important;
+        }
+        .dark #printable-area th.border-gray-400,
+        .dark #printable-area td.border-gray-400 {
+            border-color: #9ca3af !important;
+        }
+        .dark #printable-area div.border-black {
+            border-color: #000000 !important;
+        }
+
+        /* Calibrated A4 Print Styles for Hotel Vouchers */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            html, body, #root, #root > div, main {
+                width: 210mm !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                overflow: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            /* Hide application shell UI and non-printable elements */
+            header, nav, aside, button, input, select, .no-print, [data-no-print] {
+                display: none !important;
+            }
+
+            /* Flatten modals and fixed backdrops during print so they don't trap or clip the content */
+            .fixed, .backdrop-blur-sm, .backdrop-blur-md, [role="dialog"], .bg-black\/75, .bg-black\/70, .bg-stone-900, .bg-stone-950 {
+                position: static !important;
+                width: 210mm !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow: visible !important;
+                background: transparent !important;
+                background-color: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                transform: none !important;
+                filter: none !important;
+            }
+
+            /* Neutralize zoom scaling wrappers during print so output is 100% full A4 */
+            .voucher-scale-container, [style*="scale"], .preview-scale-wrapper {
+                transform: none !important;
+                width: 210mm !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            /* Natural document flow for clean pagination */
+            #printable-area {
+                display: block !important;
+                position: static !important;
+                width: 210mm !important;
+                max-width: 210mm !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                overflow: visible !important;
+                visibility: visible !important;
+            }
+
+            .page-sheet-container {
+                display: block !important;
+                width: 210mm !important;
+                max-width: 210mm !important;
+                margin: 0 auto !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                page-break-after: always !important;
+                break-after: page !important;
+            }
+
+            .page-sheet-container:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
+    

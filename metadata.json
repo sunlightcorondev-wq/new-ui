@@ -1,0 +1,8 @@
+{
+  "name": "Sunlight Requisitions",
+  "description": "A premium hotel inventory and requisition management system featuring a sleek maroon and yellow palette with Gemini-powered stock analysis and request optimization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
